@@ -1,0 +1,75 @@
+PROMPT SIAP TEMPEL — 6 LATAR "SAPI"
+Rasio: 21:9 (kalau tool minta ukuran: 3440 x 1440). Format PNG/JPG kualitas tinggi.
+Generate nomor 1 dulu, kirim ke saya untuk cek gaya, baru lanjut 2-6 pakai gambar 1 sebagai referensi.
+
+========================================================================
+1. bg-1-berangkat.png  — jalan kampung, senja
+========================================================================
+Wide panorama of a small village road at the western edge of a Jakarta kampung at golden dusk, dirt path curving gently toward the horizon, low tile-roof houses, banana and papaya trees, laundry lines, wooden power poles with sagging cables, distant low hills on the left, long warm shadows, thin haze near the ground. 2D game background illustration, warm painterly gouache, soft paper grain, muted amber and terracotta palette, golden dusk light, gentle atmospheric haze, cinematic wide panorama, horizon line at 65 percent of the image height, clean empty ground in the lower third, no characters, no people, no animals, no text.
+
+========================================================================
+2. bg-2-stasiun.png  — peron stasiun kecil, senja
+========================================================================
+Wide panorama of a small commuter train station platform at dusk seen from the side, empty concrete platform, one old wooden bench, rail tracks in the lower foreground, warm glowing lamp posts, a blank faded sign board with no readable text, distant train silhouette at the far right, ticket gate on the left, nostalgic quiet mood, soft amber light. 2D game background illustration, warm painterly gouache, soft paper grain, muted amber and terracotta palette, golden dusk light, gentle atmospheric haze, cinematic wide panorama, horizon line at 65 percent of the image height, clean empty ground in the lower third, no characters, no people, no animals, no text.
+
+========================================================================
+3. bg-3-curug.png  — jalan setapak hutan & curug
+========================================================================
+Wide panorama of a narrow forest trail beside a small waterfall in West Java, mossy stepping stones, tall palm ferns, shallow clear stream crossing the path, mist near the water, late afternoon sunlight breaking through the canopy in warm beams, rich green with amber highlights, calm and intimate. 2D game background illustration, warm painterly gouache, soft paper grain, muted amber and terracotta palette with deep greens, golden dusk light, gentle atmospheric haze, cinematic wide panorama, horizon line at 65 percent of the image height, clean empty ground in the lower third, no characters, no people, no animals, no text.
+
+========================================================================
+4. bg-4-hadiah.png  — teras rumah, meja hadiah
+========================================================================
+Wide panorama of a cozy home terrace at dusk, a small wooden table near the railing holding a wrapped gift box with a ribbon, a small pastel tumbler cup, and a folded dark red cape, warm hanging bulb light, potted plants, string lights along the railing, tiled floor, quiet intimate evening, warm shadows. 2D game background illustration, warm painterly gouache, soft paper grain, muted amber and terracotta palette, golden dusk light, gentle atmospheric haze, cinematic wide panorama, horizon line at 65 percent of the image height, clean empty ground in the lower third, no characters, no people, no animals, no text.
+
+========================================================================
+5. bg-5-priok.png  — jalan pelabuhan, badai debu emas
+========================================================================
+Wide panorama of a harbor road in Tanjung Priok during a golden dust storm, stacked shipping containers on both sides, silhouetted gantry cranes against a hazy low sun, a container truck far in the distance, swirling dust haze in warm amber, industrial but soft and nostalgic, strong backlight, dust catching the light. 2D game background illustration, warm painterly gouache, soft paper grain, muted amber and terracotta palette, golden dusk light, gentle atmospheric haze, cinematic wide panorama, horizon line at 65 percent of the image height, clean empty ground in the lower third, no characters, no people, no animals, no text.
+
+========================================================================
+6. bg-6-sampai.png  — gerbang rumah, blue hour
+========================================================================
+Wide panorama of the front gate of a small Indonesian house at blue hour, a warm porch light glowing behind the gate, jasmine bushes, low fence, tiled driveway, the last band of amber light on the horizon, first stars appearing in the deep blue sky, calm, welcoming, a little melancholic. 2D game background illustration, warm painterly gouache, soft paper grain, deep blue palette with warm amber accents, cinematic wide panorama, horizon line at 65 percent of the image height, clean empty ground in the lower third, no characters, no people, no animals, no text.
+
+========================================================================
+NEGATIVE PROMPT (pakai untuk semua)
+========================================================================
+text, letters, words, watermark, signature, logo, human, people, person, animal, cow, horse, 3d render, photorealistic, harsh contrast, neon, saturated colors, cartoon outlines, clutter, busy foreground
+
+Kalau tool tidak punya kolom negatif, tambahkan di akhir prompt:
+avoid: text, people, animals, watermark, 3d render, photorealistic, harsh contrast
+
+========================================================================
+CHECKLIST SEBELUM DIKIRIM
+========================================================================
+[ ] 6 file, nama: bg-1-berangkat, bg-2-stasiun, bg-3-curug, bg-4-hadiah, bg-5-priok, bg-6-sampai
+[ ] rasio lebar 21:9 (bukan 16:9)
+[ ] tidak ada huruf/teks sama sekali
+[ ] tidak ada manusia/hewan
+[ ] horizon sekitar 65%, bawah relatif polos
+[ ] gaya & palet sama di keenamnya (jangan campur)
+
+========================================================================
+TAMBAHAN: GAMBAR JALAN (lapisan terpisah)
+========================================================================
+Rasio 4:1 (2048 x 512). Tampak SAMPAING, seamless kiri-kanan, tanpa bayangan kuat.
+Ini yang bergerak di bawah kaki sapi; bagian bawah latar akan diburamkan di kode.
+
+------------------------------------------------------------------------
+7. ground-tanah.png  — jalan tanah kampung (dipakai di babak 1,2,3,4,6)
+------------------------------------------------------------------------
+Side-view seamless tileable ground strip: a dirt village path surface seen from the side at dusk, packed earth with small pebbles, thin roots, scattered dry leaves, a soft grassy curb along the top edge, warm amber brown palette, even flat lighting with no strong shadows, no characters, no people, no text, seamless horizontally tileable, wide 4:1 strip, 2D game asset, warm painterly gouache, soft paper grain.
+
+------------------------------------------------------------------------
+8. ground-aspal.png  — aspal pelabuhan (dipakai di babak 5)
+------------------------------------------------------------------------
+Side-view seamless tileable ground strip: a worn asphalt harbor road surface seen from the side at dusk, cracked asphalt with patches, a faded white road marking fragment, a low concrete curb along the top edge, warm amber tint, even flat lighting with no strong shadows, no characters, no people, no text, seamless horizontally tileable, wide 4:1 strip, 2D game asset, warm painterly gouache, soft paper grain.
+
+------------------------------------------------------------------------
+9. ground-ubin.png  — OPSIONAL, lantai teras (babak 4)
+------------------------------------------------------------------------
+Side-view seamless tileable ground strip: warm terracotta floor tiles seen from the side at dusk, square tiles with subtle grout lines, a low step edge along the top edge, warm amber tint, even flat lighting with no strong shadows, no characters, no text, seamless horizontally tileable, wide 4:1 strip, 2D game asset, warm painterly gouache, soft paper grain.
+
+Negative prompt sama seperti latar (tanpa teks, manusia, hewan, 3d, photorealistic).
+

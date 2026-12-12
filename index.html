@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#1a0f08" />
+<title>Safina — Perjalanan ke Istana</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <!-- LAYAR JUDUL -->
+  <section id="judul" class="lapis">
+    <div class="judul-isi">
+      <h1>Safina</h1>
+      <p class="sub">Perjalanan ke Istana</p>
+      <button id="tombolMulai" class="tombol">Mulai</button>
+      <p class="kecil">sebuah cerita pendek · 3 menit</p>
+    </div>
+  </section>
+
+  <!-- PANEL TEKS -->
+  <section id="panel" class="panel nonaktif" aria-live="polite">
+    <p id="panelTeks"></p>
+    <span class="lanjut">tap untuk lanjut</span>
+  </section>
+
+  <!-- JOYSTICK -->
+  <div id="joystick" class="joystick nonaktif">
+    <div id="knob" class="knob"></div>
+  </div>
+
+  <!-- PESAN PUTAR HP -->
+  <div id="putar" class="lapis nonaktif putar">
+    <p>Putar HP-mu dulu ya</p>
+  </div>
+</div>
+
+<script src="data/scenes.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

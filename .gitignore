@@ -1,0 +1,7 @@
+# sampah lokal
+node_modules/
+*.log
+thumbs/
+
+# gambar mentah (kalau nanti ada)
+raw/
