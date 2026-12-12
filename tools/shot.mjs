@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs';
 const [, , port, url, out, waitMs = '3000', w = '1600', h = '900'] = process.argv;
 
 const daftar = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-const target = daftar.find((t) => t.type === 'page');
+const target = daftar.find((t) => t.type === 'page' && /index\.html/.test(t.url)) || daftar.find((t) => t.type === 'page');
 if (!target) { console.error('tidak ada target halaman'); process.exit(1); }
 
 const ws = new WebSocket(target.webSocketDebuggerUrl);

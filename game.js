@@ -115,14 +115,16 @@
     return dunia[0];
   }
 
-  // ---------- skala layar (tinggi pas, lebar mengikuti lintasan) ----------
+  // ---------- skala layar ----------
   var skala = 1, geserX = 0, geserY = 0;
   var lebarTampak = W;
+  var potret = false;
+  var pitaTinggi = 0;   // tinggi area gambar (px kanvas) saat potret
 
   function ukur() {
     if (FIXED) {
       canvas.width = 1600; canvas.height = 900;
-      skala = 1; geserX = 0; geserY = 0; lebarTampak = W;
+      skala = 1; geserX = 0; geserY = 0; lebarTampak = W; potret = false;
       if (siap) gambar();
       return;
     }
@@ -137,11 +139,23 @@
     canvas.style.width = lebar + 'px';
     canvas.style.height = tinggi + 'px';
 
-    // tinggi selalu utuh (tidak dipotong); lebar mengikuti sisa layar
-    skala = (canvas.height / H);
-    geserX = 0;
-    geserY = 0;
-    lebarTampak = canvas.width / skala;
+    potret = tinggi > lebar;
+
+    if (potret) {
+      // HP tegak: gambar di pita atas, sisanya ruang baca
+      pitaTinggi = Math.round(canvas.height * 0.58);
+      skala = pitaTinggi / H;
+      geserX = 0;
+      geserY = 0;
+      lebarTampak = canvas.width / skala;
+    } else {
+      // mendatar / laptop: tinggi utuh, lebar mengikuti layar
+      pitaTinggi = canvas.height;
+      skala = canvas.height / H;
+      geserX = 0;
+      geserY = 0;
+      lebarTampak = canvas.width / skala;
+    }
 
     if (siap) gambar();
   }
@@ -391,10 +405,10 @@
     ctx.drawImage(img, x - lebar / 2, kaki - HT, lebar, HT);
   }
 
-  function gambarTirai() {
+  function gambarTirai(tinggi) {
     if (fade <= 0) return;
     ctx.fillStyle = 'rgba(8,4,2,' + fade + ')';
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, W, tinggi || H);
   }
 
   // ---------- pembaruan ----------
@@ -462,17 +476,32 @@
     ctx.setTransform(skala, 0, 0, skala, geserX, geserY);
 
     if (siap && dunia.length) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, lebarTampak, H);
+      ctx.clip();
       gambarLintasan();
       gambarDebu();
       gambarKarakter();
+      ctx.restore();
     }
 
+    // potret: leburkan bawah pita gambar ke area baca
+    if (potret) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      var g = ctx.createLinearGradient(0, pitaTinggi - 90, 0, pitaTinggi + 8);
+      g.addColorStop(0, 'rgba(12,6,3,0)');
+      g.addColorStop(1, 'rgba(12,6,3,1)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, pitaTinggi - 90, canvas.width, 100);
+    }
+
+    ctx.setTransform(skala, 0, 0, skala, geserX, geserY);
     if (DEBUG) {
       ctx.fillStyle = '#ff0000';
       ctx.fillRect(20, 20, 100, 100);
     }
-
-    gambarTirai();
+    gambarTirai(potret ? pitaTinggi / skala : H);
   }
 
   // ---------- loop ----------

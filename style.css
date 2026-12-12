@@ -200,33 +200,20 @@ body {
   will-change: transform;
 }
 
-/* ---------- pesan putar ---------- */
-
-.putar {
-  position: absolute;
-  inset: 0;
-  display: none;
-  z-index: 30;
-  background: #120a06;
-  text-align: center;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  font-size: 15px;
-  letter-spacing: .2em;
-  color: #d9b179;
-  padding: 24px;
-}
-
-.putar-kecil {
-  display: block;
-  margin-top: 10px;
-  font-size: 11px;
-  letter-spacing: .18em;
-  color: rgba(217, 177, 121, .55);
-}
+/* ---------- potret (HP tegak): gambar di atas, ruang baca di bawah ---------- */
 
 @media (orientation: portrait) {
-  .putar { display: flex; }
+  .panel {
+    top: 62%;
+    bottom: auto;
+    width: 88%;
+    padding: 1em 1.2em;
+  }
+  .panel p {
+    font-size: clamp(14px, 3.4vw, 19px);
+    line-height: 1.7;
+  }
+  .joystick {
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
 }

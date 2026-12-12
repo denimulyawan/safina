@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs';
 const [, , port, url, out, w = '1600', h = '900', waitMs = '3000'] = process.argv;
 
 const daftar = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-const target = daftar.find((t) => t.type === 'page');
+const target = daftar.find((t) => t.type === 'page' && /index\.html/.test(t.url)) || daftar.find((t) => t.type === 'page');
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 let no = 0;
 const tunggu = new Map();

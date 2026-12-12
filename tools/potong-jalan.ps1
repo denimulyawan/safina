@@ -142,6 +142,37 @@ public static class Pemotong {
                             int i = (p / lebarKanvas) * fs + (p % lebarKanvas) * 4;
                             if (fp[i + 3] < 200) fp[i + 3] = 0;
                         }
+                        // buang serpihan kecil (sisa pose tetangga)
+                        int total = lebarKanvas * tinggiTarget;
+                        int[] comp = new int[total];
+                        for (int i2 = 0; i2 < total; i2++) comp[i2] = -1;
+                        int[] st2 = new int[total];
+                        List<int> ukuran = new List<int>();
+                        for (int s2 = 0; s2 < total; s2++) {
+                            int yy = s2 / lebarKanvas, xx = s2 % lebarKanvas;
+                            if (fp[yy * fs + xx * 4 + 3] == 0 || comp[s2] >= 0) continue;
+                            int id2 = ukuran.Count, sp2 = 0, n2 = 0;
+                            st2[sp2++] = s2; comp[s2] = id2;
+                            while (sp2 > 0) {
+                                int p2 = st2[--sp2]; n2++;
+                                int py2 = p2 / lebarKanvas, px2 = p2 % lebarKanvas;
+                                for (int dy2 = -1; dy2 <= 1; dy2++)
+                                    for (int dx2 = -1; dx2 <= 1; dx2++) {
+                                        int ny2 = py2 + dy2, nx2 = px2 + dx2;
+                                        if (ny2 < 0 || ny2 >= tinggiTarget || nx2 < 0 || nx2 >= lebarKanvas) continue;
+                                        int q2 = ny2 * lebarKanvas + nx2;
+                                        if (comp[q2] < 0 && fp[ny2 * fs + nx2 * 4 + 3] > 0) { comp[q2] = id2; st2[sp2++] = q2; }
+                                    }
+                            }
+                            ukuran.Add(n2);
+                        }
+                        int terbesar = 0;
+                        for (int i3 = 1; i3 < ukuran.Count; i3++) if (ukuran[i3] > ukuran[terbesar]) terbesar = i3;
+                        for (int s3 = 0; s3 < total; s3++) {
+                            int yy3 = s3 / lebarKanvas, xx3 = s3 % lebarKanvas;
+                            if (comp[s3] >= 0 && comp[s3] != terbesar) fp[yy3 * fs + xx3 * 4 + 3] = 0;
+                        }
+
                         Marshal.Copy(fp, 0, fd.Scan0, fp.Length);
                         frm.UnlockBits(fd);
 
@@ -162,8 +193,8 @@ New-Item -ItemType Directory -Force -Path $Tujuan | Out-Null
 Get-ChildItem $Tujuan -Filter *.png -ErrorAction SilentlyContinue | Remove-Item -Force
 
 $daftar = @(
-  @{ in = "karakter safina berjalan ke kanan.jpeg"; out = "safina-kanan" },
-  @{ in = "karakter safina berjalan ke kiri.jpeg";  out = "safina-kiri" },
+  @{ in = "karakter safina berjalan kanan pakai rok.jpeg"; out = "safina-kanan" },
+  @{ in = "karakter safina berjalan kiri pakai rok.jpeg";  out = "safina-kiri" },
   @{ in = "karakter deni berjalan ke kanan.jpeg";   out = "deni-kanan" },
   @{ in = "karakter deni berjalan ke kiri.jpeg";    out = "deni-kiri" }
 )
