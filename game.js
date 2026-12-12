@@ -117,6 +117,12 @@
     });
 
     pemicu.sort(function (a, b) { return a.x - b.x; });
+
+    // batas keberanian Deni: tidak melewati Stasiun Tanjung Priok
+    deniBatas = 0;
+    for (var k = 0; k < dunia.length; k++) {
+      if (dunia[k].scene.id === 'tanjung-priok') deniBatas = dunia[k].mulai;
+    }
   }
 
   function sceneDi(x) {
@@ -377,6 +383,8 @@
 
   // ---------- Deni ----------
   var deniJalan = false;
+  var deniHadap = 'kanan';   // 'kanan' | 'kiri'
+  var deniBatas = 0;         // Deni tidak boleh melewati Stasiun Tanjung Priok ke kiri
 
   function perbaruiDeni(dt) {
     var d = sceneDi(duniaX);
@@ -390,33 +398,38 @@
       deniX = d.mulai + 380;
       deniFade = Math.min(1, deniFade + dt);
       deniJalan = false;
+      deniHadap = 'kiri';
       if (duniaX > deniX + 40) deniBergabung = true;
       return;
     }
 
-    // setelah bergabung: dia selalu ada, di mana pun Safina berada
+    // setelah bergabung: selalu ada, kecuali sudah berhenti permanen
     deniAktif = true;
     deniFade = Math.min(1, deniFade + dt);
-
     if (deniBerhenti) { deniJalan = false; return; }
 
-    // titik berhenti permanen di babak terakhir
     if (s.id === 'malam' && duniaX > d.mulai + d.lebar * 0.88) {
       deniBerhenti = true;
       deniJalan = false;
       return;
     }
 
-    var target = duniaX - 100;
-    if (target > deniX + 2) {
-      // Safina di depan: Deni menyusul dengan kecepatan terbatas (bukan melompat)
-      var langkah = target - deniX;
-      deniX += Math.min(langkah, Math.max(90, Math.abs(kecepatan)) * dt * 1.15);
-      deniJalan = langkah > 6;
+    // ikuti Safina: di belakang kalau dia ke kanan, di belakang (sisi lain) kalau ke kiri
+    var target = (kecepatan < -4) ? duniaX + 100 : duniaX - 100;
+
+    // tapi tidak boleh masuk Stasiun Jakarta Kota
+    target = Math.max(target, deniBatas);
+
+    var gap = target - deniX;
+    var langkahMaks = Math.max(120, Math.abs(kecepatan) * 1.2) * dt;
+
+    if (Math.abs(gap) > 3) {
+      deniX += (gap > 0 ? 1 : -1) * Math.min(Math.abs(gap), langkahMaks);
+      deniHadap = gap > 0 ? 'kanan' : 'kiri';
+      deniJalan = Math.abs(gap) > 6;
     } else {
-      // Safina mundur melewatinya: Deni berhenti, tetap menghadap kanan
-      deniX = Math.max(deniX, target);
       deniJalan = false;
+      if (Math.abs(kecepatan) > 6) deniHadap = arah < 0 ? 'kiri' : 'kanan';
     }
   }
 
@@ -429,7 +442,7 @@
     if (x < -320 || x > lebarTampak + 320) return;
 
     var menunggu = !deniBergabung;
-    var set = menunggu ? 'kiri' : 'kanan';
+    var set = menunggu ? 'kiri' : deniHadap;
     var idx = 1;
 
     if (deniJalan) {
