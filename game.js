@@ -141,21 +141,12 @@
 
     potret = tinggi > lebar;
 
-    if (potret) {
-      // HP tegak: gambar di pita atas, sisanya ruang baca
-      pitaTinggi = Math.round(canvas.height * 0.58);
-      skala = pitaTinggi / H;
-      geserX = 0;
-      geserY = 0;
-      lebarTampak = canvas.width / skala;
-    } else {
-      // mendatar / laptop: tinggi utuh, lebar mengikuti layar
-      pitaTinggi = canvas.height;
-      skala = canvas.height / H;
-      geserX = 0;
-      geserY = 0;
-      lebarTampak = canvas.width / skala;
-    }
+    // satu layar penuh di semua orientasi: tinggi pas, lebar mengikuti layar
+    pitaTinggi = canvas.height;
+    skala = canvas.height / H;
+    geserX = 0;
+    geserY = 0;
+    lebarTampak = canvas.width / skala;
 
     if (siap) gambar();
   }
@@ -296,7 +287,7 @@
 
   // ---------- gambar ----------
   function kamera() {
-    var kam = duniaX - lebarTampak * 0.30;
+    var kam = duniaX - lebarTampak * (potret ? 0.52 : 0.30);
     if (kam < 0) kam = 0;
     var maks = Math.max(0, totalLebar - lebarTampak);
     if (kam > maks) kam = maks;
@@ -377,7 +368,7 @@
     var s = sceneDi(duniaX).scene;
     var x = posisiXKarakter();
     var kaki = H * s.garisKaki;
-    var HT = s.tinggiKarakter;
+    var HT = s.tinggiKarakter * (potret ? 0.66 : 1);
     var jalan = Math.abs(kecepatan) > 6;
 
     // pilih frame: 6 pose per siklus, satu siklus = 2 langkah
@@ -486,8 +477,8 @@
       ctx.restore();
     }
 
-    // potret: leburkan bawah pita gambar ke area baca
-    if (potret) {
+    // potret: seluruh layar dipakai gambar, tidak ada pita
+    if (false) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       var g = ctx.createLinearGradient(0, pitaTinggi - 90, 0, pitaTinggi + 8);
       g.addColorStop(0, 'rgba(12,6,3,0)');

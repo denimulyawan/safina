@@ -204,16 +204,17 @@ body {
 
 @media (orientation: portrait) {
   .panel {
-    top: 62%;
-    bottom: auto;
+    bottom: 17%;
+    top: auto;
     width: 88%;
-    padding: 1em 1.2em;
+    padding: .95em 1.15em;
   }
   .panel p {
-    font-size: clamp(14px, 3.4vw, 19px);
-    line-height: 1.7;
+    font-size: clamp(14px, 3.5vw, 18px);
+    line-height: 1.65;
   }
   .joystick {
-    bottom: max(18px, env(safe-area-inset-bottom));
+    left: 24%;
+    bottom: max(20px, env(safe-area-inset-bottom));
   }
 }
