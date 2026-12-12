@@ -426,9 +426,10 @@
     if (Math.abs(gap) > 3) {
       deniX += (gap > 0 ? 1 : -1) * Math.min(Math.abs(gap), langkahMaks);
       deniHadap = gap > 0 ? 'kanan' : 'kiri';
-      deniJalan = Math.abs(gap) > 6;
+      deniJalan = true;
     } else {
-      deniJalan = false;
+      // sudah sejajar: kakinya tetap melangkah selama Safina berjalan
+      deniJalan = Math.abs(kecepatan) > 6;
       if (Math.abs(kecepatan) > 6) deniHadap = arah < 0 ? 'kiri' : 'kanan';
     }
   }
@@ -643,6 +644,8 @@
       if (!isNaN(p) && p > 0) {
         duniaX = p * totalLebar;
         pemicu.forEach(function (t) { if (t.x <= duniaX) t.sudah = true; });
+        // kalau mulai di tengah cerita, anggap Deni sudah bergabung
+        if (duniaX > deniBatas) { deniBergabung = true; deniX = duniaX - 100; }
       }
       elJudul.style.display = 'none';
       mulai();
