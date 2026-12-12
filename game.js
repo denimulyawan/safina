@@ -18,6 +18,7 @@
 
   var DEBUG = /debug/.test(location.search);
   var FIXED = /fixed/.test(location.search);
+  var TANPA_TEKS = /notxt/.test(location.search);
 
   // ---------- ukuran dunia desain ----------
   var W = 1600;
@@ -68,7 +69,10 @@
   }
 
   function muatSemua() {
-    var daftar = ['assets/karakter/safina-kanan.png'];
+    var daftar = [];
+    ['kanan', 'kiri'].forEach(function (arah) {
+      for (var i = 1; i <= 6; i++) daftar.push('assets/karakter/jalan/safina-' + arah + '-' + i + '.png');
+    });
     window.SCENES.forEach(function (s) { daftar.push(s.latar); });
     var unik = daftar.filter(function (v, i, a) { return a.indexOf(v) === i; });
     return Promise.all(unik.map(function (src) {
@@ -356,33 +360,35 @@
   }
 
   function gambarKarakter() {
-    var img = aset['assets/karakter/safina-kanan.png'];
-    if (!img) return;
     var s = sceneDi(duniaX).scene;
     var x = posisiXKarakter();
     var kaki = H * s.garisKaki;
-    var tinggi = s.tinggiKarakter;
-    var lebar = tinggi * (img.naturalWidth / img.naturalHeight);
+    var HT = s.tinggiKarakter;
     var jalan = Math.abs(kecepatan) > 6;
 
-    var langkah = faseJalan / LANGKAH;
-    var naik = jalan ? Math.abs(Math.sin(langkah * Math.PI)) * 7 : 0;
-    var miring = jalan ? Math.sin(langkah * Math.PI * 2) * 0.012 : 0;
+    // pilih frame: 6 pose per siklus, satu siklus = 2 langkah
+    var arahSet = arah < 0 ? 'kiri' : 'kanan';
+    var idx = 1;
+    if (jalan) {
+      var siklus = faseJalan / (LANGKAH * 2) * 6;
+      idx = ((Math.floor(siklus) % 6) + 6) % 6 + 1;
+    }
+
+    var img = aset['assets/karakter/jalan/safina-' + arahSet + '-' + idx + '.png']
+      || aset['assets/karakter/jalan/safina-kanan-1.png'];
+    if (!img) return;
+
+    var lebar = HT * (img.naturalWidth / img.naturalHeight);
 
     ctx.save();
-    ctx.globalAlpha = 0.26 - naik * 0.012;
+    ctx.globalAlpha = 0.26;
     ctx.fillStyle = '#160b05';
     ctx.beginPath();
-    ctx.ellipse(x, kaki + 4, lebar * (0.42 - naik * 0.005), 9 - naik * 0.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, kaki + 3, lebar * 0.34, 8, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    ctx.save();
-    ctx.translate(x, kaki - naik);
-    ctx.rotate(miring);
-    if (arah < 0) ctx.scale(-1, 1);
-    ctx.drawImage(img, -lebar / 2, -tinggi, lebar, tinggi);
-    ctx.restore();
+    ctx.drawImage(img, x - lebar / 2, kaki - HT, lebar, HT);
   }
 
   function gambarTirai() {
@@ -415,12 +421,14 @@
       }
 
       // titik teks
-      for (var i = 0; i < pemicu.length; i++) {
-        if (!pemicu[i].sudah && duniaX >= pemicu[i].x) {
-          pemicu[i].sudah = true;
-          kecepatan = 0;
-          tampilkanTeks(pemicu[i].isi);
-          break;
+      if (!TANPA_TEKS) {
+        for (var i = 0; i < pemicu.length; i++) {
+          if (!pemicu[i].sudah && duniaX >= pemicu[i].x) {
+            pemicu[i].sudah = true;
+            kecepatan = 0;
+            tampilkanTeks(pemicu[i].isi);
+            break;
+          }
         }
       }
 

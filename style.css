@@ -153,6 +153,23 @@ body {
   transform: translate(-50%, 12px);
 }
 
+/* layar pendek (HP mendatar): panel dikecilkan supaya tidak menutupi karakter */
+@media (max-height: 520px) {
+  .panel {
+    bottom: 4%;
+    width: 82%;
+    padding: .8em 1.2em;
+  }
+  .panel p {
+    font-size: clamp(12px, 2.4vh, 15px);
+    line-height: 1.55;
+  }
+  .panel .lanjut {
+    margin-top: .5em;
+    font-size: 9px;
+  }
+}
+
 /* ---------- joystick ---------- */
 
 .joystick {
