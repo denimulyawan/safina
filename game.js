@@ -437,9 +437,10 @@
       deniHadap = gap > 0 ? 'kanan' : 'kiri';
       deniJalan = true;
     } else {
-      // sudah sejajar: kakinya tetap melangkah selama Safina berjalan
-      deniJalan = Math.abs(kecepatan) > 6;
-      if (Math.abs(kecepatan) > 6) deniHadap = arah < 0 ? 'kiri' : 'kanan';
+      // sudah sejajar: kakinya melangkah HANYA kalau Safina masih di dekatnya
+      var dekat = Math.abs(duniaX - deniX) < 260;
+      deniJalan = Math.abs(kecepatan) > 6 && dekat;
+      if (deniJalan) deniHadap = arah < 0 ? 'kiri' : 'kanan';
     }
   }
 
@@ -453,7 +454,7 @@
 
     var menunggu = !deniBergabung;
     var set = menunggu ? 'kiri' : deniHadap;
-    var idx = 1;
+    var idx = 6;   // pose berdiri: kaki rapat
 
     if (deniJalan) {
       var siklus = faseJalan / (LANGKAH * 2) * 6;
@@ -490,7 +491,7 @@
 
     // pilih frame: 6 pose per siklus, satu siklus = 2 langkah
     var arahSet = arah < 0 ? 'kiri' : 'kanan';
-    var idx = 1;
+    var idx = 6;   // pose berdiri: kaki rapat
     if (jalan) {
       var siklus = faseJalan / (LANGKAH * 2) * 6;
       idx = ((Math.floor(siklus) % 6) + 6) % 6 + 1;
@@ -658,6 +659,7 @@
       }
       elJudul.style.display = 'none';
       mulai();
+      if (q.get('join')) { deniBergabung = true; deniX = deniBatas; }
       if (q.get('walk')) { var wv = parseFloat(q.get('walk')); input = isNaN(wv) ? 1 : wv; }
       perbarui(0.016);
       gambar();
