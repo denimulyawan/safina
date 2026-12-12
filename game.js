@@ -28,6 +28,8 @@
   var arah = 1;              // 1 = kanan, -1 = kiri
   var teksIdx = 0;           // teks ke berapa di babak ini
   var waktu = 0;
+  var faseJalan = 0;         // jarak tempuh untuk ritme langkah
+  var langkahTerakhir = 0;
   var fade = 0;              // 0..1 tirai hitam
   var fadeArah = 0;          // -1 memudar masuk, 1 memudar keluar
   var gantiKe = null;
@@ -245,9 +247,8 @@
   }
 
   function posisiKarakter(s) {
-    var x = W * (0.30 + 0.20 * progres);
-    var kaki = H * s.garisKaki;
-    return { x: x, kaki: kaki };
+    // karakter ditahan di kiri layar — latar yang bergeser (seperti treadmill)
+    return { x: W * 0.335, kaki: H * s.garisKaki };
   }
 
   function gambarKarakter(s) {
@@ -257,19 +258,25 @@
     var tinggi = s.tinggiKarakter;
     var lebar = tinggi * (img.naturalWidth / img.naturalHeight);
     var jalan = Math.abs(kecepatan) > 6;
-    var goyang = jalan ? Math.sin(waktu * 9) * 2.4 : 0;
 
-    // bayangan
+    // ritme langkah: satu langkah tiap 42 px
+    var langkah = faseJalan / 42;
+    var naik = jalan ? Math.abs(Math.sin(langkah * Math.PI)) * 7 : 0;
+    var miring = jalan ? Math.sin(langkah * Math.PI * 2) * 0.012 : 0;
+
+    // bayangan (mengecil saat badan terangkat)
     ctx.save();
-    ctx.globalAlpha = 0.28;
+    ctx.globalAlpha = 0.26 - naik * 0.012;
     ctx.fillStyle = '#160b05';
     ctx.beginPath();
-    ctx.ellipse(p.x, p.kaki + 4, lebar * 0.42, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(p.x, p.kaki + 4, lebar * (0.42 - naik * 0.005), 9 - naik * 0.2, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
+    // badan
     ctx.save();
-    ctx.translate(p.x, p.kaki + goyang);
+    ctx.translate(p.x, p.kaki - naik);
+    ctx.rotate(miring);
     if (arah < 0) ctx.scale(-1, 1);
     ctx.drawImage(img, -lebar / 2, -tinggi, lebar, tinggi);
     ctx.restore();
@@ -311,10 +318,15 @@
       if (progres < 0) progres = 0;
       if (progres > 1) progres = 1;
 
-      // debu di kaki
-      if (Math.abs(kecepatan) > 20) {
-        var p = posisiKarakter(s);
-        if (Math.random() < dt * 14) lahirkanDebu(p.x - arah * 14, p.kaki);
+      // ritme langkah + debu tiap kaki mendarat
+      faseJalan += Math.abs(kecepatan) * dt;
+      var idxLangkah = Math.floor(faseJalan / 42);
+      if (idxLangkah !== langkahTerakhir) {
+        langkahTerakhir = idxLangkah;
+        if (Math.abs(kecepatan) > 20) {
+          var pk = posisiKarakter(s);
+          lahirkanDebu(pk.x - arah * 16, pk.kaki - 2);
+        }
       }
 
       // cek titik teks
@@ -344,6 +356,7 @@
         if (gantiKe) {
           sceneIdx = window.SCENES.findIndex(function (x) { return x.id === gantiKe; });
           progres = 0; teksIdx = 0; kecepatan = 0; gantiKe = null;
+          faseJalan = 0; langkahTerakhir = 0;
           fadeArah = -1;
         } else {
           fadeArah = -1;
@@ -401,7 +414,10 @@
       kanvas: [canvas.width, canvas.height],
       aset: Object.keys(aset),
       babak: scene() ? scene().id : null,
-      siap: siap
+      siap: siap,
+      kecepatan: Math.round(kecepatan),
+      faseJalan: Math.round(faseJalan),
+      debu: debu.length
     };
   };
 
@@ -422,6 +438,7 @@
       if (!isNaN(p) && p > 0) { progres = Math.min(1, p); teksIdx = 99; }
       elJudul.style.display = 'none';
       mulai();
+      if (q.get('walk')) input = 1;
       perbarui(0.016);
       gambar();
       if (q.get('t')) tampilkanTeks(scene().teks[0].isi);
