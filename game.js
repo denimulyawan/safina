@@ -25,8 +25,8 @@
   var H = 900;
 
   // ---------- kecepatan ----------
-  var KEC_MAX = 250;   // px desain/detik saat joystick penuh
-  var LANGKAH = 55;    // satu langkah tiap 55 px
+  var KEC_MAX = 190;   // px desain/detik saat joystick penuh
+  var LANGKAH = 52;    // satu langkah tiap 52 px
 
   // ---------- state ----------
   var fase = 'judul';        // judul | jalan | teks | selesai
@@ -42,6 +42,14 @@
   var dunia = [];            // hasil hitung: [{scene, mulai, lebar, gambar}]
   var totalLebar = 0;
   var pemicu = [];           // daftar titik teks di sepanjang lintasan
+
+  // Deni
+  var deniAktif = false;
+  var deniBergabung = false;
+  var deniBerhenti = false;
+  var deniX = 0;
+  var deniFade = 1;
+  var babakTerakhir = '';
 
   // ---------- input ----------
   var input = 0;
@@ -71,7 +79,10 @@
   function muatSemua() {
     var daftar = [];
     ['kanan', 'kiri'].forEach(function (arah) {
-      for (var i = 1; i <= 6; i++) daftar.push('assets/karakter/jalan/safina-' + arah + '-' + i + '.png');
+      for (var i = 1; i <= 6; i++) {
+        daftar.push('assets/karakter/jalan/safina-' + arah + '-' + i + '.png');
+        daftar.push('assets/karakter/jalan/deni-' + arah + '-' + i + '.png');
+      }
     });
     window.SCENES.forEach(function (s) { daftar.push(s.latar); });
     var unik = daftar.filter(function (v, i, a) { return a.indexOf(v) === i; });
@@ -298,56 +309,56 @@
     return duniaX - kamera();
   }
 
+  // kanvas bantu untuk menyambung dua gambar dengan gradasi halus
+  var buf = document.createElement('canvas');
+  buf.width = 512; buf.height = 900;
+  var bctx = buf.getContext('2d');
+
   function gambarLintasan() {
     var kam = kamera();
 
     for (var i = 0; i < dunia.length; i++) {
       var d = dunia[i];
       var sx = d.mulai - kam;
-      if (sx > W || sx + d.lebar < 0) continue;
+      if (sx > lebarTampak || sx + d.lebar < 0) continue;
 
-      // gambar ini digambar penuh, kecuali bagian AWAL yang menumpuk dengan
-      // gambar sebelumnya — di situ dipakai silang-larut.
-      var potongKiri = (i > 0) ? TUMPANG : 0;
-
-      if (potongKiri > 0) {
-        // area tumpang: 24 pias dengan alpha bertingkat
-        var pias = 24;
-        var lebarPias = potongKiri / pias;
-        for (var k = 0; k < pias; k++) {
-          var px = sx + k * lebarPias;
-          var t = (k + 0.5) / pias;          // 0..1
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(px, 0, lebarPias + 1, H);
-          ctx.clip();
-          ctx.globalAlpha = Math.min(1, t * 1.15);
-          if (d.gambar) ctx.drawImage(d.gambar, sx, 0, d.lebar, H);
-          ctx.restore();
-        }
-        // sisa gambar (setelah area tumpang) digambar penuh
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(sx + potongKiri, 0, d.lebar - potongKiri, H);
-        ctx.clip();
+      if (i === 0) {
         if (d.gambar) ctx.drawImage(d.gambar, sx, 0, d.lebar, H);
-        else { ctx.fillStyle = '#2a1a0e'; ctx.fillRect(sx, 0, d.lebar, H); }
-        ctx.restore();
-      } else {
-        if (d.gambar) ctx.drawImage(d.gambar, sx, 0, d.lebar, H);
-        else { ctx.fillStyle = '#2a1a0e'; ctx.fillRect(sx, 0, d.lebar, H); }
+        continue;
       }
-    }
 
-    // cahaya hangat tipis di titik sambung (bukan garis, cuma kabut)
-    for (var j = 1; j < dunia.length; j++) {
-      var bx = dunia[j].mulai - kam + TUMPANG * 0.5;
-      if (bx < -260 || bx > W + 260) continue;
-      var g = ctx.createRadialGradient(bx, H * 0.72, 10, bx, H * 0.72, 260);
-      g.addColorStop(0, 'rgba(255, 238, 210, 0.16)');
-      g.addColorStop(1, 'rgba(255, 238, 210, 0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(bx - 260, 0, 520, H);
+      var lebarTumpang = TUMPANG;
+      var potongSumber = d.gambar ? d.gambar.naturalWidth * (lebarTumpang / d.lebar) : 0;
+
+      // 1) bagian tumpang: gambar baru dengan topeng gradasi
+      if (d.gambar && lebarTumpang > 0) {
+        buf.width = Math.ceil(lebarTumpang);
+        buf.height = H;
+        bctx.clearRect(0, 0, lebarTumpang, H);
+        bctx.drawImage(d.gambar, 0, 0, potongSumber, d.gambar.naturalHeight, 0, 0, lebarTumpang, H);
+
+        bctx.globalCompositeOperation = 'destination-in';
+        var g = bctx.createLinearGradient(0, 0, lebarTumpang, 0);
+        g.addColorStop(0.00, 'rgba(0,0,0,0)');
+        g.addColorStop(0.25, 'rgba(0,0,0,0.15)');
+        g.addColorStop(0.50, 'rgba(0,0,0,0.5)');
+        g.addColorStop(0.75, 'rgba(0,0,0,0.85)');
+        g.addColorStop(1.00, 'rgba(0,0,0,1)');
+        bctx.fillStyle = g;
+        bctx.fillRect(0, 0, lebarTumpang, H);
+        bctx.globalCompositeOperation = 'source-over';
+
+        ctx.drawImage(buf, sx, 0);
+      }
+
+      // 2) sisa gambar setelah area tumpang
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(sx + lebarTumpang, 0, d.lebar - lebarTumpang, H);
+      ctx.clip();
+      if (d.gambar) ctx.drawImage(d.gambar, sx, 0, d.lebar, H);
+      else { ctx.fillStyle = '#2a1a0e'; ctx.fillRect(sx, 0, d.lebar, H); }
+      ctx.restore();
     }
   }
 
@@ -362,6 +373,76 @@
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+  }
+
+  // ---------- Deni ----------
+  function perbaruiDeni(dt) {
+    var d = sceneDi(duniaX);
+    var s = d.scene;
+    if (s.id !== babakTerakhir) {
+      babakTerakhir = s.id;
+      deniBerhenti = false;
+    }
+
+    deniAktif = !!s.deni;
+    if (!deniAktif) { deniFade = Math.max(0, deniFade - dt * 2); return; }
+
+    if (s.deni === 'tunggu') {
+      if (!deniBergabung) {
+        deniX = d.mulai + 380;
+        if (duniaX > deniX + 110) deniBergabung = true;
+      }
+      if (deniBergabung) deniX = duniaX - 100;
+    } else if (s.deni === 'ikut') {
+      deniX = duniaX - 100;
+    } else if (s.deni === 'ikut-berhenti') {
+      if (!deniBerhenti) {
+        deniX = duniaX - 100;
+        if (duniaX > d.mulai + d.lebar * 0.88) deniBerhenti = true;
+      } else if (duniaX - deniX > 280) {
+        deniFade = Math.max(0, deniFade - dt * 0.8);
+      }
+    }
+
+    if (s.deni !== 'ikut-berhenti' && deniFade < 1) deniFade = Math.min(1, deniFade + dt);
+  }
+
+  function gambarDeni() {
+    if (!deniAktif || deniFade <= 0.01) return;
+
+    var d = sceneDi(duniaX);
+    var s = d.scene;
+    var x = deniX - kamera();
+    if (x < -320 || x > lebarTampak + 320) return;
+
+    var menunggu = (s.deni === 'tunggu' && !deniBergabung);
+    var set = menunggu ? 'kiri' : 'kanan';
+    var idx = 1;
+
+    if (!menunggu && Math.abs(kecepatan) > 6) {
+      var siklus = faseJalan / (LANGKAH * 2) * 6;
+      idx = ((Math.floor(siklus) + 3) % 6 + 6) % 6 + 1;   // kaki bergantian dengan Safina
+    }
+
+    var img = aset['assets/karakter/jalan/deni-' + set + '-' + idx + '.png'];
+    if (!img) return;
+
+    var HT = s.tinggiKarakter * 1.02 * (potret ? 0.66 : 1);
+    var lebar = HT * (img.naturalWidth / img.naturalHeight);
+    var kaki = H * s.garisKaki;
+
+    ctx.save();
+    ctx.globalAlpha = deniFade * 0.24;
+    ctx.fillStyle = '#160b05';
+    ctx.beginPath();
+    ctx.ellipse(x, kaki + 3, lebar * 0.32, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = deniFade;
+    ctx.drawImage(img, x - lebar / 2, kaki - HT, lebar, HT);
+    ctx.restore();
   }
 
   function gambarKarakter() {
@@ -437,6 +518,8 @@
         }
       }
 
+      perbaruiDeni(dt);
+
       // ujung lintasan
       if (duniaX >= totalLebar - 40 && fase === 'jalan') {
         fase = 'selesai';
@@ -473,6 +556,7 @@
       ctx.clip();
       gambarLintasan();
       gambarDebu();
+      gambarDeni();
       gambarKarakter();
       ctx.restore();
     }
