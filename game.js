@@ -111,13 +111,14 @@
     return dunia[0];
   }
 
-  // ---------- skala layar (cover: memenuhi layar) ----------
+  // ---------- skala layar (tinggi pas, lebar mengikuti lintasan) ----------
   var skala = 1, geserX = 0, geserY = 0;
+  var lebarTampak = W;
 
   function ukur() {
     if (FIXED) {
       canvas.width = 1600; canvas.height = 900;
-      skala = 1; geserX = 0; geserY = 0;
+      skala = 1; geserX = 0; geserY = 0; lebarTampak = W;
       if (siap) gambar();
       return;
     }
@@ -132,10 +133,11 @@
     canvas.style.width = lebar + 'px';
     canvas.style.height = tinggi + 'px';
 
-    // cover: penuhi seluruh layar, sisi berlebih dipotong sedikit
-    skala = Math.max(lebar / W, tinggi / H) * dpr;
-    geserX = (canvas.width - W * skala) / 2;
-    geserY = (canvas.height - H * skala) / 2;
+    // tinggi selalu utuh (tidak dipotong); lebar mengikuti sisa layar
+    skala = (canvas.height / H);
+    geserX = 0;
+    geserY = 0;
+    lebarTampak = canvas.width / skala;
 
     if (siap) gambar();
   }
@@ -276,9 +278,9 @@
 
   // ---------- gambar ----------
   function kamera() {
-    var kam = duniaX - W * 0.24;
+    var kam = duniaX - lebarTampak * 0.30;
     if (kam < 0) kam = 0;
-    var maks = Math.max(0, totalLebar - W);
+    var maks = Math.max(0, totalLebar - lebarTampak);
     if (kam > maks) kam = maks;
     return kam;
   }
