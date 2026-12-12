@@ -357,10 +357,10 @@
         ctx.drawImage(buf, sx, 0);
       }
 
-      // 2) sisa gambar setelah area tumpang
+      // 2) sisa gambar setelah area tumpang (tumpang 1 px supaya tidak ada garis rambut)
       ctx.save();
       ctx.beginPath();
-      ctx.rect(sx + lebarTumpang, 0, d.lebar - lebarTumpang, H);
+      ctx.rect(sx + lebarTumpang - 1, 0, d.lebar - lebarTumpang + 1, H);
       ctx.clip();
       if (d.gambar) ctx.drawImage(d.gambar, sx, 0, d.lebar, H);
       else { ctx.fillStyle = '#2a1a0e'; ctx.fillRect(sx, 0, d.lebar, H); }
@@ -414,11 +414,20 @@
       return;
     }
 
-    // ikuti Safina: di belakang kalau dia ke kanan, di belakang (sisi lain) kalau ke kiri
-    var target = (kecepatan < -4) ? duniaX + 100 : duniaX - 100;
-
-    // tapi tidak boleh masuk Stasiun Jakarta Kota
+    // ikuti Safina: selalu di BELAKANG arah jalan — dan tidak menyeberang di depannya
+    var target = (arah < 0) ? duniaX + 100 : duniaX - 100;
     target = Math.max(target, deniBatas);
+
+    var sisiDeni = deniX - duniaX;
+    var sisiTarget = target - duniaX;
+    var menyeberang = (sisiDeni * sisiTarget < 0);
+
+    if (menyeberang && Math.abs(sisiDeni) > 25) {
+      // dia ada di sisi yang salah: tunggu Safina lewat dulu, jangan jalan ke depannya
+      deniJalan = false;
+      deniHadap = arah < 0 ? 'kiri' : 'kanan';
+      return;
+    }
 
     var gap = target - deniX;
     var langkahMaks = Math.max(120, Math.abs(kecepatan) * 1.2) * dt;
@@ -649,7 +658,7 @@
       }
       elJudul.style.display = 'none';
       mulai();
-      if (q.get('walk')) input = 1;
+      if (q.get('walk')) { var wv = parseFloat(q.get('walk')); input = isNaN(wv) ? 1 : wv; }
       perbarui(0.016);
       gambar();
       if (q.get('t')) {

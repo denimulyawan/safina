@@ -54,18 +54,6 @@ window.SCENES = [
     ]
   },
   {
-    id: 'pelabuhan-sore',
-    nama: 'Pelabuhan Sore',
-    latar: 'assets/latar/07-pelabuhan-sore.jpg',
-    garisKaki: 0.87,
-    tinggiKarakter: 340,
-    deni: 'ikut',
-    teks: [
-      { pada: 0.08, isi: 'Sore, jalan yang sama kami lewati lagi — arah sebaliknya. Container masih di sana, truk masih lewat, dan dia masih jalan di sisi yang kena debu.' },
-      { pada: 0.6, isi: 'Kali ini tidak ada yang perlu dikejar. Hanya dua orang yang pulang, dan matahari yang pelan-pelan turun di belakang crane.' }
-    ]
-  },
-  {
     id: 'curug',
     nama: 'Curug Cibereum',
     latar: 'assets/latar/05-curug.jpg',
