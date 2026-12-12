@@ -1,7 +1,8 @@
 /* ==========================================================================
    Safina — Perjalanan ke Istana
-   Mesin jalan sederhana: latar bergeser, karakter berjalan, teks muncul.
-   Tanpa framework, tanpa build. Buka index.html langsung bisa.
+   Dunia menyambung: semua latar dirangkai jadi satu lintasan panjang.
+   Sambungan antar gambar ditutup gradasi putih supaya tidak terlihat "jahitan".
+   Tanpa framework, tanpa build.
    ========================================================================== */
 
 (function () {
@@ -14,29 +15,36 @@
     var r = e.reason;
     document.title = 'REJ: ' + ((r && r.message) ? r.message : String(r));
   });
-  var DEBUG = /debug/.test(location.search);
 
-  // ---------- ukuran dunia desain (semua gambar digambar di ruang ini) ----------
+  var DEBUG = /debug/.test(location.search);
+  var FIXED = /fixed/.test(location.search);
+
+  // ---------- ukuran dunia desain ----------
   var W = 1600;
   var H = 900;
 
+  // ---------- kecepatan ----------
+  var KEC_MAX = 250;   // px desain/detik saat joystick penuh
+  var LANGKAH = 55;    // satu langkah tiap 55 px
+
   // ---------- state ----------
   var fase = 'judul';        // judul | jalan | teks | selesai
-  var sceneIdx = 0;
-  var progres = 0;           // 0..1 sepanjang lintasan babak
-  var kecepatan = 0;         // px/detik (negatif = mundur)
-  var arah = 1;              // 1 = kanan, -1 = kiri
-  var teksIdx = 0;           // teks ke berapa di babak ini
-  var waktu = 0;
-  var faseJalan = 0;         // jarak tempuh untuk ritme langkah
+  var duniaX = 0;            // posisi Safina sepanjang lintasan (px desain)
+  var kecepatan = 0;
+  var arah = 1;
+  var faseJalan = 0;
   var langkahTerakhir = 0;
-  var fade = 0;              // 0..1 tirai hitam
-  var fadeArah = 0;          // -1 memudar masuk, 1 memudar keluar
-  var gantiKe = null;
+  var waktu = 0;
+  var fade = 0;
+  var fadeArah = 0;
+  var siap = false;
+  var dunia = [];            // hasil hitung: [{scene, mulai, lebar, gambar}]
+  var totalLebar = 0;
+  var pemicu = [];           // daftar titik teks di sepanjang lintasan
 
   // ---------- input ----------
-  var input = 0;             // -1..1 dari joystick / keyboard
-  var tombol = 0;            // -1..1 dari tombol keyboard
+  var input = 0;
+  var tombol = 0;
 
   // ---------- elemen ----------
   var canvas = document.getElementById('game');
@@ -46,11 +54,9 @@
   var elPanelTeks = document.getElementById('panelTeks');
   var elJoystick = document.getElementById('joystick');
   var elKnob = document.getElementById('knob');
-  var elPutar = document.getElementById('putar');
 
-  // ---------- gambar ----------
+  // ---------- aset ----------
   var aset = {};
-  var siap = false;
 
   function muatGambar(src) {
     return new Promise(function (resolve) {
@@ -62,7 +68,7 @@
   }
 
   function muatSemua() {
-    var daftar = ['assets/karakter/safina-kanan.png', 'assets/karakter/deni-kiri.png'];
+    var daftar = ['assets/karakter/safina-kanan.png'];
     window.SCENES.forEach(function (s) { daftar.push(s.latar); });
     var unik = daftar.filter(function (v, i, a) { return a.indexOf(v) === i; });
     return Promise.all(unik.map(function (src) {
@@ -70,46 +76,86 @@
     }));
   }
 
-  // ---------- skala & letterbox ----------
+  // ---------- hitung lintasan ----------
+  var TUMPANG = 420;   // lebar daerah silang-larut antar gambar
+
+  function bangunDunia() {
+    dunia = [];
+    pemicu = [];
+    totalLebar = 0;
+
+    window.SCENES.forEach(function (s) {
+      var img = aset[s.latar];
+      var lebar = img ? H * (img.naturalWidth / img.naturalHeight) : W;
+      var mulai = Math.max(0, totalLebar - TUMPANG);
+
+      dunia.push({ scene: s, mulai: mulai, lebar: lebar, gambar: img });
+      totalLebar = mulai + lebar;
+
+      (s.teks || []).forEach(function (t) {
+        pemicu.push({
+          x: mulai + t.pada * lebar,
+          isi: t.isi,
+          sudah: false
+        });
+      });
+    });
+
+    pemicu.sort(function (a, b) { return a.x - b.x; });
+  }
+
+  function sceneDi(x) {
+    for (var i = dunia.length - 1; i >= 0; i--) {
+      if (x >= dunia[i].mulai) return dunia[i];
+    }
+    return dunia[0];
+  }
+
+  // ---------- skala layar (cover: memenuhi layar) ----------
   var skala = 1, geserX = 0, geserY = 0;
 
   function ukur() {
-    if (/fixed/.test(location.search)) {
-      // mode uji: kanvas selalu 1600x900 supaya bisa diperiksa resolusinya
+    if (FIXED) {
       canvas.width = 1600; canvas.height = 900;
       skala = 1; geserX = 0; geserY = 0;
       if (siap) gambar();
       return;
     }
+
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var lebar = window.innerWidth;
-    var tinggi = window.innerHeight;
+    var vv = window.visualViewport;
+    var lebar = Math.round(vv ? vv.width : window.innerWidth);
+    var tinggi = Math.round(vv ? vv.height : window.innerHeight);
+
     canvas.width = Math.round(lebar * dpr);
     canvas.height = Math.round(tinggi * dpr);
     canvas.style.width = lebar + 'px';
     canvas.style.height = tinggi + 'px';
-    skala = Math.min(lebar / W, tinggi / H) * dpr;
+
+    // cover: penuhi seluruh layar, sisi berlebih dipotong sedikit
+    skala = Math.max(lebar / W, tinggi / H) * dpr;
     geserX = (canvas.width - W * skala) / 2;
     geserY = (canvas.height - H * skala) / 2;
-    // mengubah ukuran canvas menghapus isinya — gambar ulang kalau sudah siap
+
     if (siap) gambar();
   }
 
   window.addEventListener('resize', ukur);
-  window.addEventListener('orientationchange', function () { setTimeout(ukur, 250); });
+  window.addEventListener('orientationchange', function () { setTimeout(ukur, 300); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', ukur);
 
-  // ---------- partikel debu ----------
+  // ---------- debu ----------
   var debu = [];
 
   function lahirkanDebu(x, y) {
     debu.push({
-      x: x + (Math.random() - 0.5) * 24,
-      y: y - Math.random() * 6,
+      x: x + (Math.random() - 0.5) * 20,
+      y: y - Math.random() * 5,
       r: 2 + Math.random() * 5,
       umur: 0,
-      hidup: 0.9 + Math.random() * 0.6,
-      vx: -18 - Math.random() * 30,
-      vy: -6 - Math.random() * 14
+      hidup: 0.9 + Math.random() * 0.5,
+      vx: -20 - Math.random() * 34,
+      vy: -6 - Math.random() * 12
     });
   }
 
@@ -124,11 +170,9 @@
     }
   }
 
-  // ---------- babak aktif ----------
-  function scene() { return window.SCENES[sceneIdx]; }
-
   // ---------- teks ----------
   function tampilkanTeks(isi) {
+    elPanel.querySelector('.lanjut').textContent = 'tap untuk lanjut';
     elPanelTeks.textContent = isi;
     elPanel.classList.remove('nonaktif');
     fase = 'teks';
@@ -139,24 +183,24 @@
     elPanel.classList.add('nonaktif');
     fase = 'jalan';
     elJoystick.classList.remove('nonaktif');
-    teksIdx += 1;
   }
 
   function lanjut() {
-    if (fase === 'teks') { tutupTeks(); }
-    else if (fase === 'judul') { mulai(); }
-    else if (fase === 'selesai') { location.reload(); }
+    if (fase === 'teks') tutupTeks();
+    else if (fase === 'judul') mulai();
+    else if (fase === 'selesai') location.reload();
   }
 
   function mulai() {
     elJudul.classList.add('nonaktif');
+    elJudul.style.display = 'none';
     fase = 'jalan';
     elJoystick.classList.remove('nonaktif');
   }
 
   function selesai() {
-    elPanelTeks.textContent = 'Bersambung…';
     elPanel.querySelector('.lanjut').textContent = 'tap untuk mengulang';
+    elPanelTeks.textContent = 'Bersambung…';
     elPanel.classList.remove('nonaktif');
     elJoystick.classList.add('nonaktif');
     fase = 'selesai';
@@ -167,7 +211,6 @@
     mulai();
   });
 
-  // tap di mana saja untuk melanjutkan teks
   document.getElementById('stage').addEventListener('pointerdown', function (e) {
     if (e.target.closest('#joystick')) return;
     if (e.target.closest('#tombolMulai')) return;
@@ -228,71 +271,116 @@
     }
     geserKnob(dx, dy * 0.55);
     var nilai = dx / p.radius;
-    input = Math.abs(nilai) < 0.15 ? 0 : Math.max(-1, Math.min(1, nilai));
+    input = Math.abs(nilai) < 0.12 ? 0 : Math.max(-1, Math.min(1, nilai));
   }
 
   // ---------- gambar ----------
-  function gambarLatar(s) {
-    var img = aset[s.latar];
-    if (!img) return;
-    var tutup = Math.max(W / img.naturalWidth, H / img.naturalHeight);
-    var sk = tutup * s.zoom;
-    var lw = img.naturalWidth * sk;
-    var lh = img.naturalHeight * sk;
-    var x = 0;
-    if (lw > W) x = -(lw - W) * progres;
-    else x = (W - lw) / 2;
-    var y = H - lh; // rata bawah: jalan selalu di kaki layar
-    ctx.drawImage(img, x, y, lw, lh);
+  function kamera() {
+    var kam = duniaX - W * 0.24;
+    if (kam < 0) kam = 0;
+    var maks = Math.max(0, totalLebar - W);
+    if (kam > maks) kam = maks;
+    return kam;
   }
 
-  function posisiKarakter(s) {
-    // karakter ditahan di kiri layar — latar yang bergeser (seperti treadmill)
-    return { x: W * 0.335, kaki: H * s.garisKaki };
+  function posisiXKarakter() {
+    return duniaX - kamera();
   }
 
-  function gambarKarakter(s) {
-    var img = aset['assets/karakter/safina-kanan.png'];
-    if (!img) return;
-    var p = posisiKarakter(s);
-    var tinggi = s.tinggiKarakter;
-    var lebar = tinggi * (img.naturalWidth / img.naturalHeight);
-    var jalan = Math.abs(kecepatan) > 6;
+  function gambarLintasan() {
+    var kam = kamera();
 
-    // ritme langkah: satu langkah tiap 42 px
-    var langkah = faseJalan / 42;
-    var naik = jalan ? Math.abs(Math.sin(langkah * Math.PI)) * 7 : 0;
-    var miring = jalan ? Math.sin(langkah * Math.PI * 2) * 0.012 : 0;
+    for (var i = 0; i < dunia.length; i++) {
+      var d = dunia[i];
+      var sx = d.mulai - kam;
+      if (sx > W || sx + d.lebar < 0) continue;
 
-    // bayangan (mengecil saat badan terangkat)
-    ctx.save();
-    ctx.globalAlpha = 0.26 - naik * 0.012;
-    ctx.fillStyle = '#160b05';
-    ctx.beginPath();
-    ctx.ellipse(p.x, p.kaki + 4, lebar * (0.42 - naik * 0.005), 9 - naik * 0.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+      // gambar ini digambar penuh, kecuali bagian AWAL yang menumpuk dengan
+      // gambar sebelumnya — di situ dipakai silang-larut.
+      var potongKiri = (i > 0) ? TUMPANG : 0;
 
-    // badan
-    ctx.save();
-    ctx.translate(p.x, p.kaki - naik);
-    ctx.rotate(miring);
-    if (arah < 0) ctx.scale(-1, 1);
-    ctx.drawImage(img, -lebar / 2, -tinggi, lebar, tinggi);
-    ctx.restore();
+      if (potongKiri > 0) {
+        // area tumpang: 24 pias dengan alpha bertingkat
+        var pias = 24;
+        var lebarPias = potongKiri / pias;
+        for (var k = 0; k < pias; k++) {
+          var px = sx + k * lebarPias;
+          var t = (k + 0.5) / pias;          // 0..1
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(px, 0, lebarPias + 1, H);
+          ctx.clip();
+          ctx.globalAlpha = Math.min(1, t * 1.15);
+          if (d.gambar) ctx.drawImage(d.gambar, sx, 0, d.lebar, H);
+          ctx.restore();
+        }
+        // sisa gambar (setelah area tumpang) digambar penuh
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(sx + potongKiri, 0, d.lebar - potongKiri, H);
+        ctx.clip();
+        if (d.gambar) ctx.drawImage(d.gambar, sx, 0, d.lebar, H);
+        else { ctx.fillStyle = '#2a1a0e'; ctx.fillRect(sx, 0, d.lebar, H); }
+        ctx.restore();
+      } else {
+        if (d.gambar) ctx.drawImage(d.gambar, sx, 0, d.lebar, H);
+        else { ctx.fillStyle = '#2a1a0e'; ctx.fillRect(sx, 0, d.lebar, H); }
+      }
+    }
+
+    // cahaya hangat tipis di titik sambung (bukan garis, cuma kabut)
+    for (var j = 1; j < dunia.length; j++) {
+      var bx = dunia[j].mulai - kam + TUMPANG * 0.5;
+      if (bx < -260 || bx > W + 260) continue;
+      var g = ctx.createRadialGradient(bx, H * 0.72, 10, bx, H * 0.72, 260);
+      g.addColorStop(0, 'rgba(255, 238, 210, 0.16)');
+      g.addColorStop(1, 'rgba(255, 238, 210, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(bx - 260, 0, 520, H);
+    }
   }
 
   function gambarDebu() {
     for (var i = 0; i < debu.length; i++) {
       var d = debu[i];
       var sisa = 1 - d.umur / d.hidup;
-      ctx.globalAlpha = 0.16 * sisa;
+      ctx.globalAlpha = 0.15 * sisa;
       ctx.fillStyle = '#f3d2a2';
       ctx.beginPath();
       ctx.arc(d.x, d.y, d.r * (1.6 - sisa * 0.6), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+  }
+
+  function gambarKarakter() {
+    var img = aset['assets/karakter/safina-kanan.png'];
+    if (!img) return;
+    var s = sceneDi(duniaX).scene;
+    var x = posisiXKarakter();
+    var kaki = H * s.garisKaki;
+    var tinggi = s.tinggiKarakter;
+    var lebar = tinggi * (img.naturalWidth / img.naturalHeight);
+    var jalan = Math.abs(kecepatan) > 6;
+
+    var langkah = faseJalan / LANGKAH;
+    var naik = jalan ? Math.abs(Math.sin(langkah * Math.PI)) * 7 : 0;
+    var miring = jalan ? Math.sin(langkah * Math.PI * 2) * 0.012 : 0;
+
+    ctx.save();
+    ctx.globalAlpha = 0.26 - naik * 0.012;
+    ctx.fillStyle = '#160b05';
+    ctx.beginPath();
+    ctx.ellipse(x, kaki + 4, lebar * (0.42 - naik * 0.005), 9 - naik * 0.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(x, kaki - naik);
+    ctx.rotate(miring);
+    if (arah < 0) ctx.scale(-1, 1);
+    ctx.drawImage(img, -lebar / 2, -tinggi, lebar, tinggi);
+    ctx.restore();
   }
 
   function gambarTirai() {
@@ -306,65 +394,50 @@
     waktu += dt;
 
     if (fase === 'jalan' && siap) {
-      var s = scene();
       var dorong = input !== 0 ? input : tombol;
-      var target = dorong * 120;
-      kecepatan += (target - kecepatan) * Math.min(1, dt * 9);
+      var target = dorong * KEC_MAX;
+      kecepatan += (target - kecepatan) * Math.min(1, dt * 8);
       if (Math.abs(kecepatan) < 1) kecepatan = 0;
       if (kecepatan > 4) arah = 1;
       if (kecepatan < -4) arah = -1;
 
-      progres += (kecepatan / s.panjang) * dt;
-      if (progres < 0) progres = 0;
-      if (progres > 1) progres = 1;
+      duniaX += kecepatan * dt;
+      if (duniaX < 0) duniaX = 0;
+      if (duniaX > totalLebar - 40) duniaX = totalLebar - 40;
 
-      // ritme langkah + debu tiap kaki mendarat
       faseJalan += Math.abs(kecepatan) * dt;
-      var idxLangkah = Math.floor(faseJalan / 42);
-      if (idxLangkah !== langkahTerakhir) {
-        langkahTerakhir = idxLangkah;
-        if (Math.abs(kecepatan) > 20) {
-          var pk = posisiKarakter(s);
-          lahirkanDebu(pk.x - arah * 16, pk.kaki - 2);
+      var idx = Math.floor(faseJalan / LANGKAH);
+      if (idx !== langkahTerakhir) {
+        langkahTerakhir = idx;
+        if (Math.abs(kecepatan) > 30) lahirkanDebu(posisiXKarakter() - arah * 16, H * sceneDi(duniaX).scene.garisKaki - 2);
+      }
+
+      // titik teks
+      for (var i = 0; i < pemicu.length; i++) {
+        if (!pemicu[i].sudah && duniaX >= pemicu[i].x) {
+          pemicu[i].sudah = true;
+          kecepatan = 0;
+          tampilkanTeks(pemicu[i].isi);
+          break;
         }
       }
 
-      // cek titik teks
-      if (teksIdx < s.teks.length && progres >= s.teks[teksIdx].pada) {
-        kecepatan = 0;
-        tampilkanTeks(s.teks[teksIdx].isi);
-      }
-
-      // akhir babak
-      if (progres >= 1) {
-        if (s.berikut) {
-          gantiKe = s.berikut;
-          fadeArah = 1;
-        } else {
-          fase = 'selesai';
-          gantiKe = null;
-          fadeArah = 1;
-        }
+      // ujung lintasan
+      if (duniaX >= totalLebar - 40 && fase === 'jalan') {
+        fase = 'selesai';
+        fadeArah = 1;
       }
     }
 
-    // tirai
     if (fadeArah > 0) {
-      fade += dt * 1.6;
+      fade += dt * 1.2;
       if (fade >= 1) {
         fade = 1;
-        if (gantiKe) {
-          sceneIdx = window.SCENES.findIndex(function (x) { return x.id === gantiKe; });
-          progres = 0; teksIdx = 0; kecepatan = 0; gantiKe = null;
-          faseJalan = 0; langkahTerakhir = 0;
-          fadeArah = -1;
-        } else {
-          fadeArah = -1;
-          if (fase === 'selesai') selesai();
-        }
+        fadeArah = -1;
+        if (fase === 'selesai') selesai();
       }
     } else if (fadeArah < 0) {
-      fade -= dt * 1.2;
+      fade -= dt * 0.9;
       if (fade <= 0) { fade = 0; fadeArah = 0; }
     }
 
@@ -376,21 +449,19 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#0c0603';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
     ctx.setTransform(skala, 0, 0, skala, geserX, geserY);
 
-    var s = scene();
-    if (siap) {
-      gambarLatar(s);
+    if (siap && dunia.length) {
+      gambarLintasan();
       gambarDebu();
-      gambarKarakter(s);
+      gambarKarakter();
     }
+
     if (DEBUG) {
       ctx.fillStyle = '#ff0000';
-      ctx.fillRect(20, 20, 120, 120);
-      ctx.fillStyle = '#00ff00';
-      ctx.fillRect(20, 160, 60, 60);
+      ctx.fillRect(20, 20, 100, 100);
     }
+
     gambarTirai();
   }
 
@@ -406,45 +477,44 @@
     requestAnimationFrame(loop);
   }
 
-  // ---------- jalan ----------
+  // ---------- info uji ----------
   window.__info = function () {
     return {
       fase: fase,
-      progres: Math.round(progres * 100) / 100,
-      kanvas: [canvas.width, canvas.height],
-      aset: Object.keys(aset),
-      babak: scene() ? scene().id : null,
-      siap: siap,
+      duniaX: Math.round(duniaX),
+      total: Math.round(totalLebar),
       kecepatan: Math.round(kecepatan),
-      faseJalan: Math.round(faseJalan),
+      kanvas: [canvas.width, canvas.height],
+      skala: Math.round(skala * 100) / 100,
       debu: debu.length
     };
   };
 
+  // ---------- mulai ----------
   ukur();
-  window.addEventListener('load', ukur);
-  window.addEventListener('pageshow', ukur);
-
   muatSemua().then(function () {
     siap = true;
-    ukur(); // pastikan ukuran canvas benar sebelum frame pertama
+    bangunDunia();
+    ukur();
 
-    // ?auto=1  → langsung masuk permainan (untuk uji tampilan)
-    // ?p=0.5   → mulai di tengah lintasan
-    // ?shot=1  → gambar satu frame lalu berhenti (untuk tangkapan layar)
     var q = new URLSearchParams(location.search);
     if (q.get('auto')) {
       var p = parseFloat(q.get('p') || '0');
-      if (!isNaN(p) && p > 0) { progres = Math.min(1, p); teksIdx = 99; }
+      if (!isNaN(p) && p > 0) {
+        duniaX = p * totalLebar;
+        pemicu.forEach(function (t) { if (t.x <= duniaX) t.sudah = true; });
+      }
       elJudul.style.display = 'none';
       mulai();
       if (q.get('walk')) input = 1;
       perbarui(0.016);
       gambar();
-      if (q.get('t')) tampilkanTeks(scene().teks[0].isi);
+      if (q.get('t')) {
+        var belum = pemicu.filter(function (x) { return !x.sudah; })[0] || pemicu[0];
+        if (belum) tampilkanTeks(belum.isi);
+      }
       if (q.get('shot')) {
-        // canvas bisa ter-reset oleh event resize setelah ini — gambar ulang beberapa kali
-        [80, 300, 700, 1200].forEach(function (t) { setTimeout(gambar, t); });
+        [80, 300, 700].forEach(function (ms) { setTimeout(gambar, ms); });
         return;
       }
     }

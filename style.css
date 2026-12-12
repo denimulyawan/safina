@@ -14,7 +14,18 @@ html, body {
   font-family: Georgia, "Times New Roman", serif;
   -webkit-tap-highlight-color: transparent;
   touch-action: none;
+  overscroll-behavior: none;
   user-select: none;
+}
+
+/* iOS/Android: pakai tinggi layar yang benar-benar terlihat */
+@supports (height: 100dvh) {
+  html, body { height: 100dvh; }
+}
+
+body {
+  position: fixed;
+  inset: 0;
 }
 
 #stage {
@@ -147,10 +158,10 @@ html, body {
 .joystick {
   position: absolute;
   left: 50%;
-  bottom: max(26px, env(safe-area-inset-bottom));
-  width: 128px;
-  height: 128px;
-  margin-left: -64px;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  width: clamp(96px, 17vw, 128px);
+  height: clamp(96px, 17vw, 128px);
+  margin-left: calc(clamp(96px, 17vw, 128px) / -2);
   border-radius: 50%;
   border: 2px solid rgba(240, 201, 135, .35);
   background: rgba(16, 9, 5, .3);
@@ -163,9 +174,9 @@ html, body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 56px;
-  height: 56px;
-  margin: -28px 0 0 -28px;
+  width: 42%;
+  height: 42%;
+  margin: -21% 0 0 -21%;
   border-radius: 50%;
   background: rgba(240, 201, 135, .8);
   box-shadow: 0 0 18px rgba(240, 201, 135, .25);
