@@ -376,35 +376,48 @@
   }
 
   // ---------- Deni ----------
+  var deniJalan = false;
+
   function perbaruiDeni(dt) {
     var d = sceneDi(duniaX);
     var s = d.scene;
-    if (s.id !== babakTerakhir) {
-      babakTerakhir = s.id;
-      deniBerhenti = false;
+
+    // sebelum bergabung: hanya berdiri di babak tempat dia menunggu
+    if (!deniBergabung) {
+      deniAktif = (s.deni === 'tunggu');
+      if (!deniAktif) { deniFade = Math.max(0, deniFade - dt * 2); return; }
+
+      deniX = d.mulai + 380;
+      deniFade = Math.min(1, deniFade + dt);
+      deniJalan = false;
+      if (duniaX > deniX + 40) deniBergabung = true;
+      return;
     }
 
-    deniAktif = !!s.deni;
-    if (!deniAktif) { deniFade = Math.max(0, deniFade - dt * 2); return; }
+    // setelah bergabung: dia selalu ada, di mana pun Safina berada
+    deniAktif = true;
+    deniFade = Math.min(1, deniFade + dt);
 
-    if (s.deni === 'tunggu') {
-      if (!deniBergabung) {
-        deniX = d.mulai + 380;
-        if (duniaX > deniX + 110) deniBergabung = true;
-      }
-      if (deniBergabung) deniX = duniaX - 100;
-    } else if (s.deni === 'ikut') {
-      deniX = duniaX - 100;
-    } else if (s.deni === 'ikut-berhenti') {
-      if (!deniBerhenti) {
-        deniX = duniaX - 100;
-        if (duniaX > d.mulai + d.lebar * 0.88) deniBerhenti = true;
-      } else if (duniaX - deniX > 280) {
-        deniFade = Math.max(0, deniFade - dt * 0.8);
-      }
+    if (deniBerhenti) { deniJalan = false; return; }
+
+    // titik berhenti permanen di babak terakhir
+    if (s.id === 'malam' && duniaX > d.mulai + d.lebar * 0.88) {
+      deniBerhenti = true;
+      deniJalan = false;
+      return;
     }
 
-    if (s.deni !== 'ikut-berhenti' && deniFade < 1) deniFade = Math.min(1, deniFade + dt);
+    var target = duniaX - 100;
+    if (target > deniX + 2) {
+      // Safina di depan: Deni menyusul dengan kecepatan terbatas (bukan melompat)
+      var langkah = target - deniX;
+      deniX += Math.min(langkah, Math.max(90, Math.abs(kecepatan)) * dt * 1.15);
+      deniJalan = langkah > 6;
+    } else {
+      // Safina mundur melewatinya: Deni berhenti, tetap menghadap kanan
+      deniX = Math.max(deniX, target);
+      deniJalan = false;
+    }
   }
 
   function gambarDeni() {
@@ -415,11 +428,11 @@
     var x = deniX - kamera();
     if (x < -320 || x > lebarTampak + 320) return;
 
-    var menunggu = (s.deni === 'tunggu' && !deniBergabung);
+    var menunggu = !deniBergabung;
     var set = menunggu ? 'kiri' : 'kanan';
     var idx = 1;
 
-    if (!menunggu && Math.abs(kecepatan) > 6) {
+    if (deniJalan) {
       var siklus = faseJalan / (LANGKAH * 2) * 6;
       idx = ((Math.floor(siklus) + 3) % 6 + 6) % 6 + 1;   // kaki bergantian dengan Safina
     }
