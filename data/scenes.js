@@ -1,6 +1,6 @@
 /* ==========================================================================
    Safina — Perjalanan ke Istana
-   Satu lokasi = satu paragraf narasi.
+   Narasi dari sudut pandang Denay. Satu lokasi = satu paragraf.
    ========================================================================== */
 
 window.SCENES = [
@@ -12,7 +12,7 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: null,
     teks: [
-      { pada: 0.12, isi: 'Semua dimulai dari sini — rumah kecil di Tanah Abang, pukul enam lewat, saat kota masih setengah gelap. Rasa malas selalu menahan aku di depan pintu, tapi aku tetap keluar setiap hari. Bukan karena aku kuat; hanya karena tidak ada yang bisa pergi menggantikanku.' }
+      { pada: 0.12, isi: 'Namanya Safina. Rumahnya di Tanah Abang. Setiap pagi dia berangkat dari sana pukul enam lewat, saat kota masih setengah gelap. Aku tahu jamnya, karena aku yang menunggu di ujung sana.' }
     ]
   },
   {
@@ -23,7 +23,7 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: null,
     teks: [
-      { pada: 0.14, isi: 'Naik KRL dari Stasiun Jakarta Kota. Gerbongnya tidak selalu penuh. Empat puluh menit — dan kalau kereta berhenti lama di tengah jalan, itu terasa jauh lebih lama.' }
+      { pada: 0.14, isi: 'Dia naik KRL dari Stasiun Jakarta Kota. Gerbongnya tidak selalu penuh, tapi perjalanannya tetap makan waktu empat puluh menit. Dan dia tidak pernah mengeluh soal itu.' }
     ]
   },
   {
@@ -34,7 +34,7 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: 'tunggu',
     teks: [
-      { pada: 0.3, isi: 'Turun di Tanjung Priok: panas, berdebu, tidak ada yang menyenangkan dari udaranya. Tapi di ujung peron, Denayy sudah berdiri. Kata orang dia pangeran dari Bogor; kami bekerja di kantor yang sama. Dari peron itu kami berangkat bareng ke kantor, setiap hari.' }
+      { pada: 0.3, isi: 'Aku menunggu di ujung peron. Udaranya panas dan berdebu, dan dia tetap turun setiap hari dengan wajah yang sama. Dia tidak pernah minta dijemput. Tapi aku selalu berangkat lebih dulu.' }
     ]
   },
   {
@@ -45,7 +45,7 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: 'ikut',
     teks: [
-      { pada: 0.18, isi: 'Kami menyusuri jalan pelabuhan: container di kiri dan kanan, truk yang lewat, debu yang tidak pernah hilang. Denayy tidak pernah berjanji menungguku setiap hari, tapi dia selalu ada tanpa diminta.' }
+      { pada: 0.18, isi: 'Kami jalan bareng ke kantor, melewati container dan truk. Aku sempat membelikannya helm, supaya dia tidak kena debu. Dia tidak pernah tahu — atau pura-pura tidak tahu.' }
     ]
   },
   {
@@ -56,7 +56,7 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: 'ikut',
     teks: [
-      { pada: 0.2, isi: 'Suatu hari kami pergi ke Curug Cibereum. Airnya dingin. Tidak ada yang ingin buru-buru pulang.' }
+      { pada: 0.2, isi: 'Suatu hari kami pergi ke Curug Cibereum bareng teman-teman. Dia selalu mengeluh capek dan menghembuskan napas panjang. Tapi begitu sampai, dia jadi orang paling bersemangat — sampai pakaiannya basah. Besoknya dia mengeluh lagi, kakinya sakit.' }
     ]
   },
   {
@@ -70,11 +70,12 @@ window.SCENES = [
       'Hi Sapiii 🐮',
       'Akhirnya udah di penghujung kisah ya. Makasih banyak untuk waktunya, gaess. Meski kadang kamu menyebalkan, tapi obrolan-obrolan kecil kita selama ini kadang terasa menyenangkan.',
       'Aku seneng udah kenal kamu, walaupun mungkin kita harus berhenti sampai di sini. Jujur, sedih rasanya. Tapi semoga ini bukanlah akhir — semoga masih bisa bertemu di ketidaksengajaan lainnya nanti.',
+      'oh iya, jaket nya di pake yaa!!!',
       'Jaga diri baik-baik ya. Semoga sehat dan bahagia selalu, dan tetap jadi sapi yang selama ini dikenal. 🐮',
       'Terima kasihh!!! 🤍'
     ],
     teks: [
-      { pada: 0.55, isi: 'Pulang selalu lebih pelan — kereta malam, lampu kota, badan yang sudah tidak bisa diajak kompromi. Suatu hari Denayy bilang dia pindah kerja: bukan pindah meja, bukan pindah lantai, tapi pindah tempat. Sejak itu tidak ada lagi yang berdiri di ujung peron. Peronnya masih sama, panasnya masih sama, debunya masih sama. Yang hilang cuma satu orang. Aku tetap berangkat setiap pagi. Sendiri.' }
+      { pada: 0.55, isi: 'Pulangnya selalu lebih pelan. Suatu hari aku harus pindah kerja. Berat, tapi aku tahu dia bisa. Meski dia sering mengeluh, dia tetap berusaha — itu yang bikin aku bangga. Dia sudah melewati banyak pagi sebelum aku ada, dan dia akan baik-baik saja setelah aku tidak ada.' }
     ]
   }
 ];
