@@ -441,6 +441,11 @@
       var dekat = Math.abs(duniaX - deniX) < 260;
       deniJalan = Math.abs(kecepatan) > 6 && dekat;
       if (deniJalan) deniHadap = arah < 0 ? 'kiri' : 'kanan';
+
+      // pengaman: kalau dia mentok di batas dan tidak bisa maju, jangan melangkah
+      if (deniX <= deniBatas + 0.5 && target <= deniBatas + 0.5) {
+        deniJalan = false;
+      }
     }
   }
 
