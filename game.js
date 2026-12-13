@@ -65,6 +65,11 @@
   var elKnob = document.getElementById('knob');
   var elBalon = document.getElementById('balon');
   var elBalonTeks = document.getElementById('balonTeks');
+  var elBalonLanjut = document.getElementById('balonLanjut');
+  var elMusik = document.getElementById('musik');
+  var elTombolMusik = document.getElementById('tombolMusik');
+  var musikHidup = true;
+  var volumeTujuan = 0.5;
 
   // ---------- aset ----------
   var aset = {};
@@ -216,6 +221,7 @@
   }
 
   function lanjut() {
+    if (penutup && balonTampil) { majuBalon(); return; }
     if (fase === 'teks') tutupTeks();
     else if (fase === 'judul') mulai();
     else if (fase === 'selesai') location.reload();
@@ -226,6 +232,39 @@
     elJudul.style.display = 'none';
     fase = 'jalan';
     elJoystick.classList.remove('nonaktif');
+    nyalakanMusik();
+  }
+
+  // ---------- musik ----------
+  function nyalakanMusik() {
+    if (!elMusik || !musikHidup) return;
+    elMusik.volume = 0;
+    var p = elMusik.play();
+    if (p && p.catch) p.catch(function () { });
+  }
+
+  function aturMusik() {
+    if (!elMusik) return;
+    if (!elMusik.paused) {
+      var sasaran = (fase === 'teks') ? 0.2 : volumeTujuan;
+      elMusik.volume += (sasaran - elMusik.volume) * 0.08;
+    }
+  }
+
+  if (elTombolMusik) {
+    elTombolMusik.addEventListener('click', function (e) {
+      e.stopPropagation();
+      musikHidup = !musikHidup;
+      if (musikHidup) {
+        elMusik.play().catch(function () { });
+        elTombolMusik.classList.remove('mati');
+        elTombolMusik.textContent = '♪';
+      } else {
+        elMusik.pause();
+        elTombolMusik.classList.add('mati');
+        elTombolMusik.textContent = '♪';
+      }
+    });
   }
 
   function selesai() {
@@ -244,6 +283,8 @@
   document.getElementById('stage').addEventListener('pointerdown', function (e) {
     if (e.target.closest('#joystick')) return;
     if (e.target.closest('#tombolMulai')) return;
+    if (e.target.closest('#tombolMusik')) return;
+    if (penutup && balonTampil) { majuBalon(); return; }
     if (fase === 'teks' || fase === 'judul' || fase === 'selesai') lanjut();
   });
 
@@ -582,7 +623,19 @@
     ctx.globalAlpha = 1;
   }
 
-  // ---------- balon ucapan di atas kepala Denay ----------
+  // ---------- balon ucapan di atas kepala Denay (manual, tap untuk lanjut) ----------
+  function majuBalon() {
+    var s = sceneDi(duniaX).scene;
+    var daftar = s.balon ? (Array.isArray(s.balon) ? s.balon : [s.balon]) : [];
+    if (!penutup || !daftar.length || balonSelesai) return;
+    if (balonIdx < daftar.length - 1) {
+      balonIdx++;
+    } else {
+      balonSelesai = true;
+      waktuPenutup = 0;
+    }
+  }
+
   function perbaruiBalon(dt) {
     var s = sceneDi(duniaX).scene;
     var daftar = s.balon ? (Array.isArray(s.balon) ? s.balon : [s.balon]) : [];
@@ -593,26 +646,13 @@
       return;
     }
 
-    if (!balonSelesai) {
-      waktuBalon += dt;
-      var teksKini = daftar[balonIdx] || '';
-      var durasi = 2.6 + teksKini.length * 0.045;
-      if (waktuBalon > durasi) {
-        if (balonIdx < daftar.length - 1) {
-          balonIdx++;
-          waktuBalon = 0;
-        } else {
-          balonSelesai = true;
-          waktuBalon = 0;
-        }
-      }
-    }
-
     if (!balonTampil) {
       elBalon.classList.remove('nonaktif');
       balonTampil = true;
     }
-    elBalonTeks.textContent = daftar[balonIdx];
+
+    elBalonTeks.textContent = daftar[Math.min(balonIdx, daftar.length - 1)];
+    elBalonLanjut.classList.toggle('nonaktif', balonIdx >= daftar.length - 1);
 
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var HT = s.tinggiKarakter * 1.02 * (potret ? 0.66 : 1);
@@ -718,8 +758,10 @@
       }
 
       if (penutup) {
-        waktuPenutup += dt;
-        if (balonSelesai && waktuBalon > 3.5) { fase = 'selesai'; fadeArah = 1; }
+        if (balonSelesai) {
+          waktuPenutup += dt;
+          if (waktuPenutup > 3) { fase = 'selesai'; fadeArah = 1; }
+        }
       }
 
       // ujung lintasan (kalau bukan penutup)
@@ -744,6 +786,7 @@
     perbaruiDebu(dt);
     perbaruiKembang(dt);
     perbaruiBalon(dt);
+    aturMusik();
   }
 
   // ---------- render ----------

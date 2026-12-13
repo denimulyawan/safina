@@ -15,12 +15,15 @@
   <!-- LAYAR JUDUL -->
   <section id="judul" class="lapis">
     <div class="judul-isi">
-      <h1>Safina</h1>
-      <p class="sub">Perjalanan ke Istana</p>
+      <h1>last word</h1>
+      <p class="sub">untuk sapi</p>
       <button id="tombolMulai" class="tombol">Mulai</button>
       <p class="kecil">sebuah cerita pendek · 3 menit</p>
     </div>
   </section>
+
+  <!-- TOMBOL MUSIK -->
+  <button id="tombolMusik" class="tombol-musik" title="Musik hidup / mati">♪</button>
 
   <!-- PANEL TEKS -->
   <section id="panel" class="panel nonaktif" aria-live="polite">
@@ -36,10 +39,13 @@
   <!-- BALON UCAPAN (di atas kepala Denay) -->
   <div id="balon" class="balon nonaktif">
     <p id="balonTeks"></p>
+    <span id="balonLanjut" class="balon-lanjut">tap untuk melanjutkan</span>
   </div>
 </div>
 
-<script src="data/scenes.js?v=20261213j"></script>
-<script src="game.js?v=20261213j"></script>
+<audio id="musik" src="assets/audio/indah-cintaku.mp3" loop preload="auto"></audio>
+
+<script src="data/scenes.js?v=20261213k"></script>
+<script src="game.js?v=20261213k"></script>
 </body>
 </html>
