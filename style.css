@@ -113,6 +113,57 @@ body {
   color: rgba(168, 52, 79, .45);
 }
 
+#judul .arahan {
+  margin-top: 1.9em;
+  font-size: clamp(11px, 1.25vw, 14px);
+  line-height: 1.7;
+  letter-spacing: .04em;
+  color: rgba(141, 42, 67, .72);
+}
+
+.tautan-akhir {
+  display: inline-block;
+  margin-top: 1.6em;
+  padding: .35em .2em;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(168, 52, 79, .35);
+  font-family: inherit;
+  font-size: clamp(10px, 1.1vw, 12px);
+  letter-spacing: .12em;
+  color: rgba(141, 42, 67, .72);
+  cursor: pointer;
+}
+
+.tautan-akhir:hover { color: #8d2a43; }
+
+/* ---------- petunjuk di dalam permainan ---------- */
+
+.petunjuk {
+  position: absolute;
+  left: 50%;
+  bottom: 168px;
+  transform: translateX(-50%);
+  padding: .55em 1.1em;
+  border-radius: 999px;
+  background: rgba(16, 9, 5, .55);
+  border: 1px solid rgba(240, 201, 135, .28);
+  color: #ffe6b8;
+  font-size: clamp(10px, 1.2vw, 13px);
+  letter-spacing: .12em;
+  white-space: nowrap;
+  transition: opacity .8s ease;
+  z-index: 13;
+  pointer-events: none;
+}
+
+@media (orientation: portrait) {
+  .petunjuk {
+    bottom: 150px;
+    font-size: clamp(10px, 2.8vw, 13px);
+  }
+}
+
 /* ---------- tombol musik ---------- */
 
 .tombol-musik {

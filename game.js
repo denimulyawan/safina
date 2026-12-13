@@ -68,6 +68,10 @@
   var elBalonLanjut = document.getElementById('balonLanjut');
   var elMusik = document.getElementById('musik');
   var elTombolMusik = document.getElementById('tombolMusik');
+  var elPetunjuk = document.getElementById('petunjuk');
+  var elTombolAkhir = document.getElementById('tombolAkhir');
+  var petunjukTampil = false;
+  var waktuMulai = 0;
   var musikHidup = true;
   var volumeTujuan = 0.5;
 
@@ -233,6 +237,48 @@
     fase = 'jalan';
     elJoystick.classList.remove('nonaktif');
     nyalakanMusik();
+
+    petunjukTampil = true;
+    waktuMulai = waktu;
+    if (elPetunjuk) elPetunjuk.classList.remove('nonaktif');
+  }
+
+  // ---------- jalan pintas ke pesan terakhir ----------
+  function lompatKeAkhir() {
+    var d = null;
+    for (var i = 0; i < dunia.length; i++) {
+      if (dunia[i].scene.id === 'malam') d = dunia[i];
+    }
+    if (!d) return;
+
+    duniaX = d.mulai + d.lebar * 0.72;
+    pemicu.forEach(function (t) { if (t.x <= duniaX) t.sudah = true; });
+
+    deniBergabung = true;
+    deniX = duniaX - 100;
+    deniBerhenti = true;
+    penutup = true;
+    waktuPenutup = 0;
+    balonIdx = 0;
+    balonSelesai = false;
+    faseJalan = 0;
+
+    elJudul.classList.add('nonaktif');
+    elJudul.style.display = 'none';
+    if (elPetunjuk) elPetunjuk.classList.add('nonaktif');
+    fase = 'jalan';
+    elJoystick.classList.add('nonaktif');
+    nyalakanMusik();
+
+    fade = 1;
+    fadeArah = -1;
+  }
+
+  if (elTombolAkhir) {
+    elTombolAkhir.addEventListener('click', function (e) {
+      e.stopPropagation();
+      lompatKeAkhir();
+    });
   }
 
   // ---------- musik ----------
@@ -284,6 +330,7 @@
     if (e.target.closest('#joystick')) return;
     if (e.target.closest('#tombolMulai')) return;
     if (e.target.closest('#tombolMusik')) return;
+    if (e.target.closest('#tombolAkhir')) return;
     if (penutup && balonTampil) { majuBalon(); return; }
     if (fase === 'teks' || fase === 'judul' || fase === 'selesai') lanjut();
   });
@@ -787,6 +834,12 @@
     perbaruiKembang(dt);
     perbaruiBalon(dt);
     aturMusik();
+
+    // petunjuk awal: hilang setelah mulai berjalan atau setelah 9 detik
+    if (petunjukTampil && (duniaX > 320 || waktu - waktuMulai > 9)) {
+      petunjukTampil = false;
+      if (elPetunjuk) elPetunjuk.classList.add('nonaktif');
+    }
   }
 
   // ---------- render ----------
