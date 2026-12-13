@@ -66,7 +66,7 @@ window.SCENES = [
     garisKaki: 0.88,
     tinggiKarakter: 340,
     deni: 'ikut-berhenti',
-    balon: 'Makasih ya, Safina. Aku bersyukur pernah ketemu kamu — hadiahnya masih aku simpan.',
+    balon: 'Hii sapiii. Makasih ya sudah mau jalan bareng aku setiap pagi. Aku bersyukur pernah ketemu kamu, dan hadiah dari kamu masih aku simpan sampai sekarang. Maaf kalau selama ini aku cuma bisa mengantar sampai depan kantor. Jaga diri ya, Safina.',
     teks: [
       { pada: 0.55, isi: 'Pulang selalu lebih pelan — kereta malam, lampu kota, badan yang sudah tidak bisa diajak kompromi. Suatu hari Denayy bilang dia pindah kerja: bukan pindah meja, bukan pindah lantai, tapi pindah tempat. Sejak itu tidak ada lagi yang berdiri di ujung peron. Peronnya masih sama, panasnya masih sama, debunya masih sama. Yang hilang cuma satu orang. Aku tetap berangkat setiap pagi. Sendiri.' }
     ]

@@ -392,6 +392,8 @@
   var balonTampil = false;
   var kembang = [];
   var waktuLedak = 0;
+  var penutup = false;
+  var waktuPenutup = 0;
 
   function perbaruiDeni(dt) {
     var d = sceneDi(duniaX);
@@ -512,7 +514,7 @@
   function perbaruiKembang(dt) {
     var s = sceneDi(duniaX).scene;
 
-    if (s.id === 'malam' && deniBerhenti && fase === 'jalan') {
+    if (s.id === 'malam' && penutup) {
       waktuLedak -= dt;
       if (waktuLedak <= 0) {
         waktuLedak = 1.1 + Math.random() * 1.2;
@@ -580,9 +582,7 @@
   // ---------- balon ucapan di atas kepala Denay ----------
   function perbaruiBalon() {
     var s = sceneDi(duniaX).scene;
-    var terakhir = pemicu.length ? pemicu[pemicu.length - 1].sudah : false;
-    var tampil = (s.id === 'malam') && deniBerhenti && deniAktif &&
-      terakhir && fase === 'jalan' && s.balon;
+    var tampil = penutup && deniAktif && s.balon && fade < 0.2;
 
     if (!tampil) {
       if (balonTampil) { elBalon.classList.add('nonaktif'); balonTampil = false; }
@@ -653,7 +653,8 @@
     waktu += dt;
 
     if (fase === 'jalan' && siap) {
-      var dorong = input !== 0 ? input : tombol;
+      var s = sceneDi(duniaX).scene;
+      var dorong = penutup ? 0 : (input !== 0 ? input : tombol);
       var target = dorong * KEC_MAX;
       kecepatan += (target - kecepatan) * Math.min(1, dt * 8);
       if (Math.abs(kecepatan) < 1) kecepatan = 0;
@@ -685,8 +686,25 @@
 
       perbaruiDeni(dt);
 
-      // ujung lintasan
-      if (duniaX >= totalLebar - 40 && fase === 'jalan') {
+      // penutup: di babak terakhir, berhenti sedikit sebelum ujung cerita
+      var dMalam = sceneDi(duniaX);
+      var terakhirSudah = !pemicu.length || pemicu[pemicu.length - 1].sudah;
+      if (!penutup && dMalam.scene.id === 'malam' && terakhirSudah &&
+          duniaX > dMalam.mulai + dMalam.lebar * 0.72) {
+        penutup = true;
+        waktuPenutup = 0;
+        kecepatan = 0;
+        deniBerhenti = true;
+        elJoystick.classList.add('nonaktif');
+      }
+
+      if (penutup) {
+        waktuPenutup += dt;
+        if (waktuPenutup > 12) { fase = 'selesai'; fadeArah = 1; }
+      }
+
+      // ujung lintasan (kalau bukan penutup)
+      if (!penutup && duniaX >= totalLebar - 40 && fase === 'jalan') {
         fase = 'selesai';
         fadeArah = 1;
       }
@@ -773,6 +791,8 @@
       deniX: Math.round(deniX),
       deniBerhenti: deniBerhenti,
       balon: balonTampil,
+      balonX: elBalon.style.left,
+      deniLayar: Math.round(deniX - kamera()),
       kembang: kembang.length
     };
   };

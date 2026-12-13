@@ -31,7 +31,7 @@ await kirim('Runtime.enable');
 await kirim('Emulation.setDeviceMetricsOverride', {
   width: +w, height: +h, deviceScaleFactor: 1, mobile: false
 });
-await kirim('Page.navigate', { url });
+if (url !== '-') await kirim('Page.navigate', { url });
 await new Promise((r) => setTimeout(r, +waitMs));
 // paksa satu kali reflow setelah semua siap
 await kirim('Emulation.setDeviceMetricsOverride', {
