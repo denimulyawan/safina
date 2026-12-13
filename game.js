@@ -315,7 +315,7 @@
 
   function selesai() {
     elPanel.querySelector('.lanjut').textContent = 'tap untuk mengulang';
-    elPanelTeks.textContent = 'Bersambung…';
+    elPanelTeks.textContent = 'Selesai.';
     elPanel.classList.remove('nonaktif');
     elJoystick.classList.add('nonaktif');
     fase = 'selesai';
@@ -331,8 +331,12 @@
     if (e.target.closest('#tombolMulai')) return;
     if (e.target.closest('#tombolMusik')) return;
     if (e.target.closest('#tombolAkhir')) return;
+
+    // sudah tamat: tap di mana saja = ulang
+    if (fase === 'selesai') { location.reload(); return; }
+
     if (penutup && balonTampil) { majuBalon(); return; }
-    if (fase === 'teks' || fase === 'judul' || fase === 'selesai') lanjut();
+    if (fase === 'teks' || fase === 'judul') lanjut();
   });
 
   window.addEventListener('keydown', function (e) {
@@ -686,7 +690,7 @@
   function perbaruiBalon(dt) {
     var s = sceneDi(duniaX).scene;
     var daftar = s.balon ? (Array.isArray(s.balon) ? s.balon : [s.balon]) : [];
-    var tampil = penutup && deniAktif && daftar.length && fade < 0.2;
+    var tampil = penutup && fase === 'jalan' && deniAktif && daftar.length && fade < 0.2;
 
     if (!tampil) {
       if (balonTampil) { elBalon.classList.add('nonaktif'); balonTampil = false; }
