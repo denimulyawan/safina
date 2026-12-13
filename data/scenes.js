@@ -12,8 +12,9 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: null,
     teks: [
-      { pada: 0.04, isi: 'Pukul enam lewat, Tanah Abang sudah bangun sebelum aku. Aku berangkat ke negeri yang tidak ada di peta — orang menyebutnya Tanjung Priok.' },
-      { pada: 0.86, isi: 'Di sana hanya ada container, debu, dan hari yang sama, diulang-ulang. Aku berangkat seperti biasa. Tidak ada yang berbeda.' }
+      { pada: 0.05, isi: 'Semua dimulai dari sini. Rumah kecil di Tanah Abang, pukul enam lewat, saat kota masih setengah gelap.' },
+      { pada: 0.5, isi: 'Rasa malas selalu menahan aku di depan pintu. Tapi aku tetap keluar, setiap hari, ke Tanjung Priok.' },
+      { pada: 0.88, isi: 'Bukan karena aku kuat. Hanya karena tidak ada yang bisa pergi menggantikanku.' }
     ]
   },
   {
@@ -24,8 +25,8 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: null,
     teks: [
-      { pada: 0.06, isi: 'Gerbong Jakarta Kota tidak sepenuhnya penuh. Masih ada ruang untuk berdiri dengan nyaman, dan itu sudah cukup untukku.' },
-      { pada: 0.86, isi: 'Orang-orangnya tetap sama: kepala menunduk, mata setengah mati, tangan menggantung di pegangan. Ada yang tidur tanpa jatuh. Empat puluh menit, dan aku ikut jadi bagian dari keramaian itu.' }
+      { pada: 0.06, isi: 'Naik KRL dari Stasiun Jakarta Kota. Gerbongnya tidak selalu penuh, tapi selalu cukup ramai untuk membuatku berdiri sampai Priok.' },
+      { pada: 0.5, isi: 'Empat puluh menit. Kalau kereta berhenti lama di tengah jalan, bisa lebih. Dan itu terasa jauh lebih lama.' }
     ]
   },
   {
@@ -36,21 +37,22 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: 'tunggu',
     teks: [
-      { pada: 0.05, isi: 'Pintu terbuka, udara Priok menyambut — hangat, asin, berdebu. Di ujung peron seseorang sudah berdiri, pura-pura melihat jam.' },
-      { pada: 0.55, isi: 'Namanya Deni. Kata orang, pangeran dari Bogor. Aku tidak membantah. Kadang dia sudah ada sebelum kereta datang. Kadang dia yang telat, dan aku yang menunggu.' }
+      { pada: 0.05, isi: 'Turun di Tanjung Priok: panas, berdebu, dan tidak ada yang menyenangkan dari udaranya.' },
+      { pada: 0.45, isi: 'Di ujung peron, Deni sudah berdiri. Kata orang dia pangeran dari Bogor. Kami bekerja di kantor yang sama.' },
+      { pada: 0.85, isi: 'Dari peron itu kami berangkat bareng ke kantor. Setiap hari.' }
     ]
   },
   {
     id: 'pelabuhan',
-    nama: 'Pelabuhan',
+    nama: 'Jalan ke Kantor',
     latar: 'assets/latar/04-pelabuhan.jpg',
     garisKaki: 0.87,
     tinggiKarakter: 340,
     deni: 'ikut',
     teks: [
-      { pada: 0.06, isi: 'Kami jalan berdua melewati container yang berbaris seperti kota salah gambar. Aku di depan, dia mengikuti dari belakang, di sisi yang kena debu.' },
-      { pada: 0.55, isi: 'Dia tidak pernah berjanji menjemput setiap hari. Tapi setiap pagi dia ada, tanpa diminta.' },
-      { pada: 0.88, isi: 'Kantornya biasa saja. Tapi kalau ada yang menunggu di depan pintu, tempat itu jadi istana.' }
+      { pada: 0.06, isi: 'Kami menyusuri jalan pelabuhan: container di kiri dan kanan, truk yang lewat, debu yang tidak pernah hilang.' },
+      { pada: 0.55, isi: 'Dia tidak pernah berjanji menungguku setiap hari. Tapi dia selalu ada, tanpa diminta.' },
+      { pada: 0.88, isi: 'Begitu sampai di depan kantor, dia berhenti. Aku masuk. Setiap pagi, begitu.' }
     ]
   },
   {
@@ -61,9 +63,9 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: 'ikut',
     teks: [
-      { pada: 0.06, isi: 'Suatu akhir pekan kami ke Curug Cibereum. Bukan berdua — ada teman-teman juga, dan suara mereka memenuhi setapak.' },
-      { pada: 0.5, isi: 'Jalannya naik, batu-batunya licin, dan sepatuku salah pilih. Aku jatuh dua kali; Deni pura-pura tidak melihat.' },
-      { pada: 0.88, isi: 'Sampai di curug kami duduk dan diam sebentar. Airnya dingin, dan tidak ada yang ingin pulang.' }
+      { pada: 0.06, isi: 'Suatu hari kami pergi ke Curug Cibereum. Bukan acara kantor — cuma kami, teman-teman sendiri, yang butuh pergi sebentar.' },
+      { pada: 0.45, isi: 'Jalannya naik, batunya licin, sepatuku salah pilih. Aku jatuh dua kali. Deni pura-pura tidak melihat.' },
+      { pada: 0.88, isi: 'Di bawah curug kami duduk dan berfoto. Airnya dingin. Tidak ada yang ingin buru-buru pulang.' }
     ]
   },
   {
@@ -74,10 +76,10 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: 'ikut-berhenti',
     teks: [
-      { pada: 0.05, isi: 'Pulang selalu lebih pelan. Lampu kota menyala satu per satu. Di tengah jalan dia bilang, besok dia ke Bogor.' },
-      { pada: 0.42, isi: 'Aku tanya berapa lama. Belum tahu, katanya. Aku tidak bertanya lagi.' },
-      { pada: 0.7, isi: 'Beberapa hari kemudian dia bilang harus pergi — mencari diri sendiri. Aku tanya, kalau tidak ketemu. Pulang, jawabnya.' },
-      { pada: 0.93, isi: 'Dia berhenti di tengah jalan. Aku jalan terus.' }
+      { pada: 0.05, isi: 'Pulang selalu lebih pelan. Kereta malam, lampu kota, badan yang sudah tidak bisa diajak kompromi.' },
+      { pada: 0.4, isi: 'Di stasiun kami berpisah: dia pulang ke Bogor, aku balik ke Tanah Abang.' },
+      { pada: 0.7, isi: 'Suatu hari dia bilang tidak bisa mengantar seperti biasa. Ada urusan di Bogor yang harus dia selesaikan sendiri.' },
+      { pada: 0.92, isi: 'Hari itu dia tetap mengantar aku sampai depan kantor. Besoknya, aku berangkat sendiri.' }
     ]
   }
 ];
