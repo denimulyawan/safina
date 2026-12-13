@@ -1,6 +1,6 @@
 /* ==========================================================================
    Safina — Perjalanan ke Istana
-   Data tiap babak. Mengubah urutan/isi cerita cukup dari file ini.
+   Satu lokasi = satu paragraf narasi.
    ========================================================================== */
 
 window.SCENES = [
@@ -12,9 +12,7 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: null,
     teks: [
-      { pada: 0.05, isi: 'Semua dimulai dari sini. Rumah kecil di Tanah Abang, pukul enam lewat, saat kota masih setengah gelap.' },
-      { pada: 0.5, isi: 'Rasa malas selalu menahan aku di depan pintu. Tapi aku tetap keluar, setiap hari, ke Tanjung Priok.' },
-      { pada: 0.88, isi: 'Bukan karena aku kuat. Hanya karena tidak ada yang bisa pergi menggantikanku.' }
+      { pada: 0.12, isi: 'Semua dimulai dari sini — rumah kecil di Tanah Abang, pukul enam lewat, saat kota masih setengah gelap. Rasa malas selalu menahan aku di depan pintu, tapi aku tetap keluar setiap hari. Bukan karena aku kuat; hanya karena tidak ada yang bisa pergi menggantikanku.' }
     ]
   },
   {
@@ -25,8 +23,7 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: null,
     teks: [
-      { pada: 0.06, isi: 'Naik KRL dari Stasiun Jakarta Kota. Gerbongnya tidak selalu penuh, tapi selalu cukup ramai untuk membuatku berdiri sampai Priok.' },
-      { pada: 0.5, isi: 'Empat puluh menit. Kalau kereta berhenti lama di tengah jalan, bisa lebih. Dan itu terasa jauh lebih lama.' }
+      { pada: 0.14, isi: 'Naik KRL dari Stasiun Jakarta Kota. Gerbongnya tidak selalu penuh. Empat puluh menit — dan kalau kereta berhenti lama di tengah jalan, itu terasa jauh lebih lama.' }
     ]
   },
   {
@@ -37,9 +34,7 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: 'tunggu',
     teks: [
-      { pada: 0.05, isi: 'Turun di Tanjung Priok: panas, berdebu, dan tidak ada yang menyenangkan dari udaranya.' },
-      { pada: 0.45, isi: 'Di ujung peron, Deni sudah berdiri. Kata orang dia pangeran dari Bogor. Kami bekerja di kantor yang sama.' },
-      { pada: 0.85, isi: 'Dari peron itu kami berangkat bareng ke kantor. Setiap hari.' }
+      { pada: 0.3, isi: 'Turun di Tanjung Priok: panas, berdebu, tidak ada yang menyenangkan dari udaranya. Tapi di ujung peron, Denayy sudah berdiri. Kata orang dia pangeran dari Bogor; kami bekerja di kantor yang sama. Dari peron itu kami berangkat bareng ke kantor, setiap hari.' }
     ]
   },
   {
@@ -50,9 +45,7 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: 'ikut',
     teks: [
-      { pada: 0.06, isi: 'Kami menyusuri jalan pelabuhan: container di kiri dan kanan, truk yang lewat, debu yang tidak pernah hilang.' },
-      { pada: 0.55, isi: 'Dia tidak pernah berjanji menungguku setiap hari. Tapi dia selalu ada, tanpa diminta.' },
-      { pada: 0.88, isi: 'Begitu sampai di depan kantor, dia berhenti. Aku masuk. Setiap pagi, begitu.' }
+      { pada: 0.18, isi: 'Kami menyusuri jalan pelabuhan: container di kiri dan kanan, truk yang lewat, debu yang tidak pernah hilang. Denayy tidak pernah berjanji menungguku setiap hari, tapi dia selalu ada tanpa diminta.' }
     ]
   },
   {
@@ -63,9 +56,7 @@ window.SCENES = [
     tinggiKarakter: 340,
     deni: 'ikut',
     teks: [
-      { pada: 0.06, isi: 'Suatu hari kami pergi ke Curug Cibereum. Bukan acara kantor — cuma kami, teman-teman sendiri, yang butuh pergi sebentar.' },
-      { pada: 0.45, isi: 'Jalannya naik, batunya licin, sepatuku salah pilih. Aku jatuh dua kali. Deni pura-pura tidak melihat.' },
-      { pada: 0.88, isi: 'Di bawah curug kami duduk dan berfoto. Airnya dingin. Tidak ada yang ingin buru-buru pulang.' }
+      { pada: 0.2, isi: 'Suatu hari kami pergi ke Curug Cibereum. Airnya dingin. Tidak ada yang ingin buru-buru pulang.' }
     ]
   },
   {
@@ -75,11 +66,9 @@ window.SCENES = [
     garisKaki: 0.88,
     tinggiKarakter: 340,
     deni: 'ikut-berhenti',
+    balon: 'Makasih ya, Safina. Aku bersyukur pernah ketemu kamu — hadiahnya masih aku simpan.',
     teks: [
-      { pada: 0.05, isi: 'Pulang selalu lebih pelan. Kereta malam, lampu kota, badan yang sudah tidak bisa diajak kompromi.' },
-      { pada: 0.4, isi: 'Di stasiun kami berpisah: dia pulang ke Bogor, aku balik ke Tanah Abang.' },
-      { pada: 0.7, isi: 'Suatu hari dia bilang tidak bisa mengantar seperti biasa. Ada urusan di Bogor yang harus dia selesaikan sendiri.' },
-      { pada: 0.92, isi: 'Hari itu dia tetap mengantar aku sampai depan kantor. Besoknya, aku berangkat sendiri.' }
+      { pada: 0.55, isi: 'Pulang selalu lebih pelan — kereta malam, lampu kota, badan yang sudah tidak bisa diajak kompromi. Suatu hari Denayy bilang dia pindah kerja: bukan pindah meja, bukan pindah lantai, tapi pindah tempat. Sejak itu tidak ada lagi yang berdiri di ujung peron. Peronnya masih sama, panasnya masih sama, debunya masih sama. Yang hilang cuma satu orang. Aku tetap berangkat setiap pagi. Sendiri.' }
     ]
   }
 ];

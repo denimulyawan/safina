@@ -63,6 +63,8 @@
   var elPanelTeks = document.getElementById('panelTeks');
   var elJoystick = document.getElementById('joystick');
   var elKnob = document.getElementById('knob');
+  var elBalon = document.getElementById('balon');
+  var elBalonTeks = document.getElementById('balonTeks');
 
   // ---------- aset ----------
   var aset = {};
@@ -386,6 +388,11 @@
   var deniHadap = 'kanan';   // 'kanan' | 'kiri'
   var deniBatas = 0;         // Deni tidak boleh melewati Stasiun Tanjung Priok ke kiri
 
+  // ---------- balon ucapan & kembang api ----------
+  var balonTampil = false;
+  var kembang = [];
+  var waktuLedak = 0;
+
   function perbaruiDeni(dt) {
     var d = sceneDi(duniaX);
     var s = d.scene;
@@ -487,6 +494,122 @@
     ctx.restore();
   }
 
+  // ---------- kembang api (babak terakhir) ----------
+  function ledakKembang(x, y) {
+    var warna = ['#FFE9A8', '#FFC46B', '#FF8A6B', '#FFF3D6'][Math.floor(Math.random() * 4)];
+    var n = 44;
+    for (var i = 0; i < n; i++) {
+      var a = (Math.PI * 2 * i) / n + Math.random() * 0.25;
+      var sp = 90 + Math.random() * 120;
+      kembang.push({
+        jenis: 'serpih', x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        umur: 0, hidup: 1.1 + Math.random() * 0.7, warna: warna
+      });
+    }
+  }
+
+  function perbaruiKembang(dt) {
+    var s = sceneDi(duniaX).scene;
+
+    if (s.id === 'malam' && deniBerhenti && fase === 'jalan') {
+      waktuLedak -= dt;
+      if (waktuLedak <= 0) {
+        waktuLedak = 1.1 + Math.random() * 1.2;
+        kembang.push({
+          jenis: 'roket',
+          x: kamera() + lebarTampak * (0.15 + Math.random() * 0.7),
+          y: H * 0.62,
+          vy: -280 - Math.random() * 70,
+          sasaran: H * (0.10 + Math.random() * 0.16),
+          umur: 0
+        });
+      }
+    }
+
+    for (var i = kembang.length - 1; i >= 0; i--) {
+      var p = kembang[i];
+      p.umur += dt;
+      if (p.jenis === 'roket') {
+        p.y += p.vy * dt;
+        p.vy += 70 * dt;
+        if (p.y <= p.sasaran || p.umur > 1.6) {
+          ledakKembang(p.x, p.y);
+          kembang.splice(i, 1);
+        }
+      } else {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 95 * dt;
+        p.vx *= 0.99;
+        if (p.umur > p.hidup) kembang.splice(i, 1);
+      }
+    }
+
+    if (kembang.length > 400) kembang.splice(0, kembang.length - 400);
+  }
+
+  function gambarKembang() {
+    var kam = kamera();
+    for (var i = 0; i < kembang.length; i++) {
+      var p = kembang[i];
+      var sx = p.x - kam;
+      if (sx < -40 || sx > lebarTampak + 40) continue;
+
+      if (p.jenis === 'roket') {
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = '#FFF3D6';
+        ctx.beginPath();
+        ctx.arc(sx, p.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        var t = 1 - p.umur / p.hidup;
+        ctx.globalAlpha = Math.max(0, t);
+        ctx.fillStyle = p.warna;
+        ctx.shadowColor = p.warna;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(sx, p.y, 1.4 + 3.2 * t, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- balon ucapan di atas kepala Denay ----------
+  function perbaruiBalon() {
+    var s = sceneDi(duniaX).scene;
+    var terakhir = pemicu.length ? pemicu[pemicu.length - 1].sudah : false;
+    var tampil = (s.id === 'malam') && deniBerhenti && deniAktif &&
+      terakhir && fase === 'jalan' && s.balon;
+
+    if (!tampil) {
+      if (balonTampil) { elBalon.classList.add('nonaktif'); balonTampil = false; }
+      return;
+    }
+
+    if (!balonTampil) {
+      elBalonTeks.textContent = s.balon;
+      elBalon.classList.remove('nonaktif');
+      balonTampil = true;
+    }
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var HT = s.tinggiKarakter * 1.02 * (potret ? 0.66 : 1);
+    var kepala = H * s.garisKaki - HT;
+    var cssX = (geserX + (deniX - kamera()) * skala) / dpr;
+    var cssY = (geserY + kepala * skala) / dpr;
+
+    // jangan sampai balon keluar layar
+    var lebarBalon = elBalon.offsetWidth || 220;
+    var lebarLayar = canvas.width / dpr;
+    cssX = Math.max(lebarBalon / 2 + 8, Math.min(lebarLayar - lebarBalon / 2 - 8, cssX));
+
+    elBalon.style.left = Math.round(cssX) + 'px';
+    elBalon.style.top = Math.round(Math.max(10, cssY - 14)) + 'px';
+  }
+
   function gambarKarakter() {
     var s = sceneDi(duniaX).scene;
     var x = posisiXKarakter();
@@ -582,6 +705,8 @@
     }
 
     perbaruiDebu(dt);
+    perbaruiKembang(dt);
+    perbaruiBalon();
   }
 
   // ---------- render ----------
@@ -597,6 +722,7 @@
       ctx.rect(0, 0, lebarTampak, H);
       ctx.clip();
       gambarLintasan();
+      gambarKembang();
       gambarDebu();
       gambarDeni();
       gambarKarakter();
@@ -642,7 +768,12 @@
       kecepatan: Math.round(kecepatan),
       kanvas: [canvas.width, canvas.height],
       skala: Math.round(skala * 100) / 100,
-      debu: debu.length
+      debu: debu.length,
+      deniAktif: deniAktif,
+      deniX: Math.round(deniX),
+      deniBerhenti: deniBerhenti,
+      balon: balonTampil,
+      kembang: kembang.length
     };
   };
 
@@ -664,7 +795,7 @@
       }
       elJudul.style.display = 'none';
       mulai();
-      if (q.get('join')) { deniBergabung = true; deniX = deniBatas; }
+      if (q.get('join')) { deniBergabung = true; deniX = Math.max(duniaX - 100, deniBatas); }
       if (q.get('walk')) { var wv = parseFloat(q.get('walk')); input = isNaN(wv) ? 1 : wv; }
       perbarui(0.016);
       gambar();
