@@ -66,7 +66,13 @@ window.SCENES = [
     garisKaki: 0.88,
     tinggiKarakter: 340,
     deni: 'ikut-berhenti',
-    balon: 'Hii sapiii. Makasih ya sudah mau jalan bareng aku setiap pagi. Aku bersyukur pernah ketemu kamu, dan hadiah dari kamu masih aku simpan sampai sekarang. Maaf kalau selama ini aku cuma bisa mengantar sampai depan kantor. Jaga diri ya, Safina.',
+    balon: [
+      'Hi Sapiii 🐮',
+      'Akhirnya udah di penghujung kisah ya. Makasih banyak untuk waktunya, gaess. Meski kadang kamu menyebalkan, tapi obrolan-obrolan kecil kita selama ini kadang terasa menyenangkan.',
+      'Aku seneng udah kenal kamu, walaupun mungkin kita harus berhenti sampai di sini. Jujur, sedih rasanya. Tapi semoga ini bukanlah akhir — semoga masih bisa bertemu di ketidaksengajaan lainnya nanti.',
+      'Jaga diri baik-baik ya. Semoga sehat dan bahagia selalu, dan tetap jadi sapi yang selama ini dikenal. 🐮',
+      'Terima kasihh!!! 🤍'
+    ],
     teks: [
       { pada: 0.55, isi: 'Pulang selalu lebih pelan — kereta malam, lampu kota, badan yang sudah tidak bisa diajak kompromi. Suatu hari Denayy bilang dia pindah kerja: bukan pindah meja, bukan pindah lantai, tapi pindah tempat. Sejak itu tidak ada lagi yang berdiri di ujung peron. Peronnya masih sama, panasnya masih sama, debunya masih sama. Yang hilang cuma satu orang. Aku tetap berangkat setiap pagi. Sendiri.' }
     ]

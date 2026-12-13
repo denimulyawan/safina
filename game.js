@@ -394,6 +394,9 @@
   var waktuLedak = 0;
   var penutup = false;
   var waktuPenutup = 0;
+  var balonIdx = 0;
+  var waktuBalon = 0;
+  var balonSelesai = false;
 
   function perbaruiDeni(dt) {
     var d = sceneDi(duniaX);
@@ -580,20 +583,36 @@
   }
 
   // ---------- balon ucapan di atas kepala Denay ----------
-  function perbaruiBalon() {
+  function perbaruiBalon(dt) {
     var s = sceneDi(duniaX).scene;
-    var tampil = penutup && deniAktif && s.balon && fade < 0.2;
+    var daftar = s.balon ? (Array.isArray(s.balon) ? s.balon : [s.balon]) : [];
+    var tampil = penutup && deniAktif && daftar.length && fade < 0.2;
 
     if (!tampil) {
       if (balonTampil) { elBalon.classList.add('nonaktif'); balonTampil = false; }
       return;
     }
 
+    if (!balonSelesai) {
+      waktuBalon += dt;
+      var teksKini = daftar[balonIdx] || '';
+      var durasi = 2.6 + teksKini.length * 0.045;
+      if (waktuBalon > durasi) {
+        if (balonIdx < daftar.length - 1) {
+          balonIdx++;
+          waktuBalon = 0;
+        } else {
+          balonSelesai = true;
+          waktuBalon = 0;
+        }
+      }
+    }
+
     if (!balonTampil) {
-      elBalonTeks.textContent = s.balon;
       elBalon.classList.remove('nonaktif');
       balonTampil = true;
     }
+    elBalonTeks.textContent = daftar[balonIdx];
 
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var HT = s.tinggiKarakter * 1.02 * (potret ? 0.66 : 1);
@@ -700,7 +719,7 @@
 
       if (penutup) {
         waktuPenutup += dt;
-        if (waktuPenutup > 12) { fase = 'selesai'; fadeArah = 1; }
+        if (balonSelesai && waktuBalon > 3.5) { fase = 'selesai'; fadeArah = 1; }
       }
 
       // ujung lintasan (kalau bukan penutup)
@@ -724,7 +743,7 @@
 
     perbaruiDebu(dt);
     perbaruiKembang(dt);
-    perbaruiBalon();
+    perbaruiBalon(dt);
   }
 
   // ---------- render ----------
