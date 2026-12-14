@@ -71,6 +71,7 @@
   var elPetunjuk = document.getElementById('petunjuk');
   var elTombolAkhir = document.getElementById('tombolAkhir');
   var petunjukTampil = false;
+  var petunjukAkhirTampil = false;
   var waktuMulai = 0;
   var musikHidup = true;
   var volumeTujuan = 0.5;
@@ -239,8 +240,9 @@
     nyalakanMusik();
 
     petunjukTampil = true;
+    petunjukAkhirTampil = false;
     waktuMulai = waktu;
-    if (elPetunjuk) elPetunjuk.classList.remove('nonaktif');
+    if (elPetunjuk) { elPetunjuk.textContent = 'geser analog ke kanan →'; elPetunjuk.classList.remove('nonaktif'); }
   }
 
   // ---------- jalan pintas ke pesan terakhir ----------
@@ -720,6 +722,24 @@
     elBalon.style.top = Math.round(Math.max(10, cssY - 14)) + 'px';
   }
 
+  // ---------- petunjuk di dekat analog ----------
+  function perbaruiPetunjukAkhir() {
+    if (!elPetunjuk) return;
+    var d = sceneDi(duniaX);
+    var s = d.scene;
+    var teksAkhirSudah = pemicu.length ? pemicu[pemicu.length - 1].sudah : false;
+    var tampil = (s.id === 'malam') && teksAkhirSudah && !penutup && fase === 'jalan';
+
+    if (tampil) {
+      elPetunjuk.textContent = 'sebentar lagi…';
+      elPetunjuk.classList.remove('nonaktif');
+      petunjukAkhirTampil = true;
+    } else if (petunjukAkhirTampil) {
+      elPetunjuk.classList.add('nonaktif');
+      petunjukAkhirTampil = false;
+    }
+  }
+
   function gambarKarakter() {
     var s = sceneDi(duniaX).scene;
     var x = posisiXKarakter();
@@ -837,6 +857,7 @@
     perbaruiDebu(dt);
     perbaruiKembang(dt);
     perbaruiBalon(dt);
+    perbaruiPetunjukAkhir();
     aturMusik();
 
     // petunjuk awal: hilang setelah mulai berjalan atau setelah 9 detik
